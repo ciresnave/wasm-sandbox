@@ -9,6 +9,9 @@ use std::future::Future;
 use std::path::{Component, Path, PathBuf};
 use std::pin::Pin;
 use std::sync::Arc;
+use std::task::{Context, Poll, ready};
+
+use tokio::io::{AsyncRead, AsyncSeek, AsyncWrite, ReadBuf};
 
 use wasmer_wasix::virtual_fs::{
     FileOpener, FileSystem, FsError, Metadata, OpenOptions, OpenOptionsConfig, ReadDir, Result,
@@ -94,10 +97,123 @@ impl FileOpener for GrantFs {
         } else {
             self.checked(path)?;
         }
-        self.inner
+        let file = self
+            .inner
             .new_open_options()
             .options(conf.clone())
-            .open(path)
+            .open(path)?;
+        Ok(Box::new(FlushedFile {
+            inner: file,
+            unflushed: None,
+        }))
+    }
+}
+
+/// A host file whose writes complete only once the data is in the file.
+#[derive(Debug)]
+struct FlushedFile {
+    inner: Box<dyn VirtualFile + Send + Sync + 'static>,
+    /// Bytes accepted by `inner` and not yet reported, because the flush is still pending.
+    unflushed: Option<usize>,
+}
+
+impl AsyncWrite for FlushedFile {
+    fn poll_write(
+        mut self: Pin<&mut Self>,
+        cx: &mut Context<'_>,
+        buf: &[u8],
+    ) -> Poll<std::io::Result<usize>> {
+        let written = match self.unflushed {
+            Some(written) => written,
+            None => {
+                let written = ready!(Pin::new(&mut self.inner).poll_write(cx, buf))?;
+                self.unflushed = Some(written);
+                written
+            }
+        };
+        let flushed = ready!(Pin::new(&mut self.inner).poll_flush(cx));
+        self.unflushed = None;
+        Poll::Ready(flushed.map(|()| written))
+    }
+
+    fn poll_flush(mut self: Pin<&mut Self>, cx: &mut Context<'_>) -> Poll<std::io::Result<()>> {
+        Pin::new(&mut self.inner).poll_flush(cx)
+    }
+
+    fn poll_shutdown(mut self: Pin<&mut Self>, cx: &mut Context<'_>) -> Poll<std::io::Result<()>> {
+        Pin::new(&mut self.inner).poll_shutdown(cx)
+    }
+}
+
+impl AsyncRead for FlushedFile {
+    fn poll_read(
+        mut self: Pin<&mut Self>,
+        cx: &mut Context<'_>,
+        buf: &mut ReadBuf<'_>,
+    ) -> Poll<std::io::Result<()>> {
+        Pin::new(&mut self.inner).poll_read(cx, buf)
+    }
+}
+
+impl AsyncSeek for FlushedFile {
+    fn start_seek(mut self: Pin<&mut Self>, position: std::io::SeekFrom) -> std::io::Result<()> {
+        Pin::new(&mut self.inner).start_seek(position)
+    }
+
+    fn poll_complete(mut self: Pin<&mut Self>, cx: &mut Context<'_>) -> Poll<std::io::Result<u64>> {
+        Pin::new(&mut self.inner).poll_complete(cx)
+    }
+}
+
+impl VirtualFile for FlushedFile {
+    fn last_accessed(&self) -> u64 {
+        self.inner.last_accessed()
+    }
+
+    fn last_modified(&self) -> u64 {
+        self.inner.last_modified()
+    }
+
+    fn created_time(&self) -> u64 {
+        self.inner.created_time()
+    }
+
+    fn set_times(&mut self, atime: Option<u64>, mtime: Option<u64>) -> Result<()> {
+        self.inner.set_times(atime, mtime)
+    }
+
+    fn size(&self) -> u64 {
+        self.inner.size()
+    }
+
+    fn set_len(&mut self, new_size: u64) -> Result<()> {
+        self.inner.set_len(new_size)
+    }
+
+    fn unlink(&mut self) -> Result<()> {
+        self.inner.unlink()
+    }
+
+    fn is_open(&self) -> bool {
+        self.inner.is_open()
+    }
+
+    fn get_special_fd(&self) -> Option<u32> {
+        self.inner.get_special_fd()
+    }
+
+    fn poll_read_ready(
+        mut self: Pin<&mut Self>,
+        cx: &mut Context<'_>,
+    ) -> Poll<std::io::Result<usize>> {
+        Pin::new(&mut *self.inner).poll_read_ready(cx)
+    }
+
+    fn poll_write_ready(
+        mut self: Pin<&mut Self>,
+        cx: &mut Context<'_>,
+    ) -> Poll<std::io::Result<usize>> {
+        Pin::new(&mut *self.inner).poll_write_ready(cx)
     }
 }
 
@@ -159,5 +275,36 @@ impl FileSystem for GrantFs {
 
     fn new_open_options(&self) -> OpenOptions<'_> {
         OpenOptions::new(self)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use tokio::io::AsyncWriteExt;
+
+    /// The only blocking thread is kept busy, so the check does not depend on timing.
+    #[test]
+    fn a_finished_write_is_already_in_the_host_file() {
+        let runtime = tokio::runtime::Builder::new_current_thread()
+            .max_blocking_threads(1)
+            .build()
+            .unwrap();
+        let dir = tempfile::tempdir().unwrap();
+        let fs = GrantFs::new(runtime.handle().clone(), dir.path(), false).unwrap();
+        runtime.block_on(async {
+            let mut file = fs
+                .new_open_options()
+                .write(true)
+                .create(true)
+                .open("out.txt")
+                .unwrap();
+            let busy = tokio::task::spawn_blocking(|| {
+                std::thread::sleep(std::time::Duration::from_millis(200));
+            });
+            file.write_all(b"hello").await.unwrap();
+            assert_eq!(std::fs::read(dir.path().join("out.txt")).unwrap(), b"hello");
+            busy.await.unwrap();
+        });
     }
 }

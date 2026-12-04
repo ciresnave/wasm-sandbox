@@ -113,7 +113,9 @@ impl FileOpener for GrantFs {
 #[derive(Debug)]
 struct FlushedFile {
     inner: Box<dyn VirtualFile + Send + Sync + 'static>,
-    /// Bytes accepted by `inner` and not yet reported, because the flush is still pending.
+    /// Bytes accepted by `inner` and not yet reported, because the flush is still pending. The
+    /// next `poll_write` reports them without reading its buffer, so a pending write must be
+    /// polled to completion, not dropped: wasix runs each `fd_write` under `block_on`.
     unflushed: Option<usize>,
 }
 
@@ -283,7 +285,8 @@ mod tests {
     use super::*;
     use tokio::io::AsyncWriteExt;
 
-    /// The only blocking thread is kept busy, so the check does not depend on timing.
+    /// The only blocking thread is held until released, so a write cannot have reached the file
+    /// on its first poll. No timing is involved.
     #[test]
     fn a_finished_write_is_already_in_the_host_file() {
         let runtime = tokio::runtime::Builder::new_current_thread()
@@ -299,12 +302,15 @@ mod tests {
                 .create(true)
                 .open("out.txt")
                 .unwrap();
-            let busy = tokio::task::spawn_blocking(|| {
-                std::thread::sleep(std::time::Duration::from_millis(200));
-            });
-            file.write_all(b"hello").await.unwrap();
+            let (release, held) = std::sync::mpsc::channel::<()>();
+            let busy = tokio::task::spawn_blocking(move || held.recv());
+            let mut write = std::pin::pin!(file.write_all(b"hello"));
+            let first = std::future::poll_fn(|cx| Poll::Ready(write.as_mut().poll(cx))).await;
+            assert!(first.is_pending(), "reported done before reaching the file");
+            release.send(()).unwrap();
+            write.await.unwrap();
             assert_eq!(std::fs::read(dir.path().join("out.txt")).unwrap(), b"hello");
-            busy.await.unwrap();
+            busy.await.unwrap().unwrap();
         });
     }
 }

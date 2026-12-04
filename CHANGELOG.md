@@ -6,6 +6,10 @@
 
 - Minimum Rust version raised from 1.97 to 1.99 (required by wasmer 7.6).
 
+### Fixed
+
+- Earlier versions could lose a write: on the Wasmer backend (0.7.4 and 0.7.7), a guest's write to a writable directory could report success before the data was in the host file. The write now completes only once the data is there.
+
 ### Changed
 
 - wasmtime 50 -> 51, wasmer 7.5 -> 7.6, wasmer-wasix 0.705 -> 0.706; lockfile refreshed.

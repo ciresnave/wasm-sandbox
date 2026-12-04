@@ -1,6 +1,6 @@
 # Changelog
 
-## [Unreleased]
+## [0.8.0] - 2026-12-04 - Dependency refresh (allocated by pm-assist; **Breaking**)
 
 ### Breaking
 
@@ -367,7 +367,7 @@ let result: i32 = sandbox.call_function(instance_id, "add", (5, 3)).await?;
 let result: i32 = wasm_sandbox::run("my_module.wasm", "add", &(5, 3)).await?;
 ```
 
-## [Unreleased]
+## [0.8.0] - 2026-12-04 - Dependency refresh (allocated by pm-assist; **Breaking**)
 
 ### Added
 
@@ -443,7 +443,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Migration Path**: Existing concrete type usage continues to work seamlessly
 - **Performance**: Zero-cost abstractions maintained for direct usage
 
-## [Unreleased]
+## [0.8.0] - 2026-12-04 - Dependency refresh (allocated by pm-assist; **Breaking**)
 
 ## [0.1.0] - 2024-01-XX
 

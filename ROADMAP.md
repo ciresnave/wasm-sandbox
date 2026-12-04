@@ -2,7 +2,7 @@
 
 | Item | Why | Status |
 |---|---|---|
-| Drop the `chrono` ignore (RUSTSEC-2026-0543) before 2026-12-17 | No wasm-sandbox source or manifest uses `chrono`; it comes from `wasmer-wasix` > `wasmer-config` > `saffron` 0.1.0, so there is nothing to migrate here | Blocked upstream (still present with wasmer-wasix 0.706.0, 2026-12-04); re-check 2026-12-11 |
+| Drop the `chrono` ignore (RUSTSEC-2026-0543); renewed once to 2027-01-16, never again | No wasm-sandbox source or manifest uses `chrono`; it comes from `wasmer-wasix` > `wasmer-config` > `saffron` 0.1.0, so there is nothing to migrate here | Blocked upstream (still present with wasmer-wasix 0.706.0, 2026-12-04); re-check 2026-12-11 |
 | Drop the other `deny.toml` ignores (bincode RUSTSEC-2025-0141, paste RUSTSEC-2024-0436, proc-macro-error2 RUSTSEC-2026-0173) | Unmaintained crates, transitive through wasmer/wasmtime | Waiting on upstream; expire 2026-12-17. pin-utils and unsafe-libyaml dropped 2026-12-04 (gone with wasmer-wasix 0.706.0) |
 | ~~Fix `docs/guides/security-config.md` to the real capability API ([#8](https://github.com/ciresnave/wasm-sandbox/issues/8))~~ | Guide documented an API that never existed | Done in this PR (guide rewritten, `examples/security_config.rs`) |
 | ~~Tested sync-plugin + host `.await` example ([#7](https://github.com/ciresnave/wasm-sandbox/issues/7))~~ | Guest-side async is unsupported; working pattern was undocumented | Done in this PR (`examples/sync_plugin_call.rs`) |

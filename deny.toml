@@ -11,7 +11,7 @@ ignore = [
     { id = "RUSTSEC-2025-0141", reason = "bincode via wasmer / wasmer-wasix unmaintained, transitive only; EXPIRES 2026-12-17, re-check then; https://rustsec.org/advisories/RUSTSEC-2025-0141" },
     { id = "RUSTSEC-2024-0436", reason = "paste via wasmer and wasmtime unmaintained, transitive only; EXPIRES 2026-12-17, re-check then; https://rustsec.org/advisories/RUSTSEC-2024-0436" },
     { id = "RUSTSEC-2026-0173", reason = "proc-macro-error2 via wasmer unmaintained, transitive only; EXPIRES 2026-12-17, re-check then; https://rustsec.org/advisories/RUSTSEC-2026-0173" },
-    { id = "RUSTSEC-2026-0543", reason = "chrono via wasmer-wasix > wasmer-journal/wasmer-config > saffron (cargo tree -i chrono, 2026-11-19); wasm-sandbox itself no longer depends on it; unmaintained, transitive only; EXPIRES 2026-12-17, re-check then; https://rustsec.org/advisories/RUSTSEC-2026-0543" },
+    { id = "RUSTSEC-2026-0543", reason = "renewed once (PM, CireSnave 2026-12-04, board 553 A); held by saffron via wasmer-config (wasmer-wasix); drop the ignore when wasmer ships a chrono-free release; EXPIRES 2027-01-16; https://rustsec.org/advisories/RUSTSEC-2026-0543" },
 ]
 
 [licenses]

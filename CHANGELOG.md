@@ -11,6 +11,7 @@
 - wasmtime 50 -> 51, wasmer 7.5 -> 7.6, wasmer-wasix 0.705 -> 0.706; lockfile refreshed.
 - `url` 2.5.9 in the lockfile (RUSTSEC-2026-0592, stack overflow).
 - `cargo deny` ignores for `pin-utils` and `unsafe-libyaml` dropped (no longer in the tree).
+- `chrono` ignore (RUSTSEC-2026-0543) renewed once, to 2027-01-16.
 - Removed unused `wasmtime_{backup,new,fixed}.rs` and tracked `.bak` files.
 
 

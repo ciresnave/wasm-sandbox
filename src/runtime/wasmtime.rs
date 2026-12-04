@@ -599,10 +599,12 @@ impl WasmtimeRuntime {
 
         // Add "env" memory if needed by the module
         let memory_type = wasmtime::MemoryType::new(1, None);
-        let memory = Memory::new(&mut store, memory_type).map_err(|e| Error::InstanceCreation {
-            reason: format!("Failed to create memory: {}", e),
-            instance_id: None,
-        })?;
+        let memory = memory_type
+            .and_then(|ty| Memory::new(&mut store, ty))
+            .map_err(|e| Error::InstanceCreation {
+                reason: format!("Failed to create memory: {}", e),
+                instance_id: None,
+            })?;
 
         linker
             .define(&mut store, "env", "memory", memory)

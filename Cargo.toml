@@ -2,7 +2,7 @@
 name = "wasm-sandbox"
 version = "0.7.7"
 edition = "2024"
-rust-version = "1.97"
+rust-version = "1.99"
 description = "A secure WebAssembly sandbox with dead-simple ease of use, progressive complexity APIs, and comprehensive safety controls"
 license = "MIT"
 readme = "README.md"
@@ -27,8 +27,8 @@ exclude = [
 # WebAssembly runtime
 # wasmtime default features minus "cache": nothing here uses the on-disk compilation cache, and it
 # pulls zstd 0.13 (RUSTSEC-2026-0391/0398/0403), which wasmtime 50.0.0 pins below the fixed 0.14.
-wasmtime = { version = "50.0.0", default-features = false, features = ["anyhow", "async", "backtrace", "gc", "gc-copying", "gc-drc", "gc-null", "wat", "profiling", "parallel-compilation", "cranelift", "pooling-allocator", "demangle", "addr2line", "coredump", "debug-builtins", "runtime", "component-model", "component-model-async", "threads", "stack-switching", "std", "debug", "compile-time-builtins", "wit-parser"] }
-wasmtime-wasi = "50.0.0"
+wasmtime = { version = "51.0.0", default-features = false, features = ["anyhow", "async", "backtrace", "gc", "gc-copying", "gc-drc", "gc-null", "wat", "profiling", "parallel-compilation", "cranelift", "pooling-allocator", "demangle", "addr2line", "coredump", "debug-builtins", "runtime", "component-model", "component-model-async", "threads", "stack-switching", "std", "debug", "compile-time-builtins", "wit-parser"] }
+wasmtime-wasi = "51.0.0"
 
 # Security: Force minimum versions for security fixes
 idna = "1.1.0"
@@ -69,8 +69,8 @@ toml = "1.1.8"
 # wasmer 7 has no native compiler backend on Windows (Cranelift and Singlepass both
 # refuse to build there), so the wasmer-runtime feature is non-Windows only.
 [target.'cfg(not(windows))'.dependencies]
-wasmer = { version = "7.5.0", default-features = false, features = ["sys", "wat", "cranelift"], optional = true }
-wasmer-wasix = { version = "0.705.0", optional = true }
+wasmer = { version = "7.6.0", default-features = false, features = ["sys", "wat", "cranelift"], optional = true }
+wasmer-wasix = { version = "0.706.0", optional = true }
 
 [dev-dependencies]
 criterion = { version = "0.8.2", features = ["async_tokio"] }

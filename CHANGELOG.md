@@ -1,5 +1,19 @@
 # Changelog
 
+## [Unreleased]
+
+### Breaking
+
+- Minimum Rust version raised from 1.97 to 1.99 (required by wasmer 7.6).
+
+### Changed
+
+- wasmtime 50 -> 51, wasmer 7.5 -> 7.6, wasmer-wasix 0.705 -> 0.706; lockfile refreshed.
+- `url` 2.5.9 in the lockfile (RUSTSEC-2026-0592, stack overflow).
+- `cargo deny` ignores for `pin-utils` and `unsafe-libyaml` dropped (no longer in the tree).
+- Removed unused `wasmtime_{backup,new,fixed}.rs` and tracked `.bak` files.
+
+
 ## [0.7.7] - 2026-11-20 - Dependency refresh
 
 ### Changed

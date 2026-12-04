@@ -8,7 +8,7 @@
 
 ### Fixed
 
-- Earlier versions could lose a write: on the Wasmer backend (0.7.4 to 0.7.7), a guest's write to a writable directory could report success before the data was in the host file. The write now completes only once the data is there.
+- Earlier versions could lose a write: on the Wasmer backend (0.7.4 and 0.7.7), a guest's write to a writable directory could report success before the data was in the host file. The write now completes only once the data is there.
 
 ### Changed
 

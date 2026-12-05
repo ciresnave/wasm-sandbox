@@ -1,5 +1,9 @@
 # Changelog
 
+## [Unreleased]
+
+- Test only: `allowed_hosts_network_checks_the_address` reports the port and connection addresses when it fails. The cause of its one failure is still unknown. No code change.
+
 ## [0.8.2] - 2026-12-05 (allocated by pm-assist; advisory exits; not breaking)
 
 - `cargo deny` ignores for bincode, paste and proc-macro-error2 renewed to 2027-01-16; the ROADMAP names the exit plan for each. No code change.

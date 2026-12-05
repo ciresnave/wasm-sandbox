@@ -325,14 +325,21 @@ fn host_listener() -> (std::net::TcpListener, u16) {
     (listener, port)
 }
 
-fn saw_connection(listener: &std::net::TcpListener) -> bool {
+/// The first connection that arrives within half a second: its (local, peer) addresses.
+fn accepted(
+    listener: &std::net::TcpListener,
+) -> Option<(std::io::Result<std::net::SocketAddr>, std::net::SocketAddr)> {
     for _ in 0..20 {
-        if listener.accept().is_ok() {
-            return true;
+        if let Ok((stream, peer)) = listener.accept() {
+            return Some((stream.local_addr(), peer));
         }
         std::thread::sleep(std::time::Duration::from_millis(25));
     }
-    false
+    None
+}
+
+fn saw_connection(listener: &std::net::TcpListener) -> bool {
+    accepted(listener).is_some()
 }
 
 #[test]
@@ -385,10 +392,19 @@ fn allowed_hosts_network_checks_the_address() {
     let instance = instantiate(net_caps(host_rule("127.0.0.1"))).expect("instance");
     let i = instance.as_ref();
     assert_eq!(connect(i, LOOPBACK, port), WASI_ERRNO_SUCCESS);
-    assert!(saw_connection(&listener));
+    assert!(
+        saw_connection(&listener),
+        "127.0.0.1 connected but port {port} accepted nothing"
+    );
     // 127.0.0.2 reaches the same 0.0.0.0 listener if it is let through.
-    assert_ne!(connect(i, LOOPBACK_2, port), WASI_ERRNO_SUCCESS);
-    assert!(!saw_connection(&listener), "127.0.0.2 must not get through");
+    let errno = connect(i, LOOPBACK_2, port);
+    // Look at the listener before asserting, so a guest that got through is reported too.
+    // A local address of 127.0.0.2 means the guest got through; anything else is a stray.
+    let extra = accepted(&listener);
+    assert!(
+        errno != WASI_ERRNO_SUCCESS && extra.is_none(),
+        "127.0.0.2 on port {port}: errno {errno}, second connection {extra:?}"
+    );
 }
 
 #[test]

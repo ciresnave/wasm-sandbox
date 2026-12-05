@@ -1,6 +1,6 @@
 # Changelog
 
-## [Unreleased]
+## [0.8.1] - 2026-12-05 - Security: wasmtime 51.0.1 (allocated by pm-assist; not breaking)
 
 ### Security
 

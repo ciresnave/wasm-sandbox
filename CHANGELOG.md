@@ -1,5 +1,11 @@
 # Changelog
 
+## [Unreleased]
+
+### Security
+
+- Requires wasmtime and wasmtime-wasi 51.0.1 or newer: it fixes RUSTSEC-2026-0633 to 0648 (memory corruption, host crashes); a lock file at 51.0.0 should update.
+
 ## [0.8.0] - 2026-12-04 - Dependency refresh (allocated by pm-assist; **Breaking**)
 
 ### Breaking

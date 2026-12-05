@@ -27,8 +27,8 @@ exclude = [
 # WebAssembly runtime
 # wasmtime default features minus "cache": nothing here uses the on-disk compilation cache, and it
 # pulls zstd 0.13 (RUSTSEC-2026-0391/0398/0403), which wasmtime 50.0.0 pins below the fixed 0.14.
-wasmtime = { version = "51.0.0", default-features = false, features = ["anyhow", "async", "backtrace", "gc", "gc-copying", "gc-drc", "gc-null", "wat", "profiling", "parallel-compilation", "cranelift", "pooling-allocator", "demangle", "addr2line", "coredump", "debug-builtins", "runtime", "component-model", "component-model-async", "threads", "stack-switching", "std", "debug", "compile-time-builtins", "wit-parser"] }
-wasmtime-wasi = "51.0.0"
+wasmtime = { version = "51.0.1", default-features = false, features = ["anyhow", "async", "backtrace", "gc", "gc-copying", "gc-drc", "gc-null", "wat", "profiling", "parallel-compilation", "cranelift", "pooling-allocator", "demangle", "addr2line", "coredump", "debug-builtins", "runtime", "component-model", "component-model-async", "threads", "stack-switching", "std", "debug", "compile-time-builtins", "wit-parser"] }
+wasmtime-wasi = "51.0.1"
 
 # Security: Force minimum versions for security fixes
 idna = "1.1.0"

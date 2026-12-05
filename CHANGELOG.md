@@ -1,6 +1,6 @@
 # Changelog
 
-## [Unreleased]
+## [0.8.3] - 2026-12-05 (allocated by pm-assist; test only)
 
 - Test only: `allowed_hosts_network_checks_the_address` reports the port and connection addresses when it fails. The cause of its one failure is still unknown. No code change.
 

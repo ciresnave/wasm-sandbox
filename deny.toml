@@ -5,12 +5,11 @@ all-features = true
 [advisories]
 version = 2
 # All four are "unmaintained" notices, not vulnerabilities, and all are transitive through
-# wasmer / wasmtime. Three acknowledged 2026-10-25, chrono 2026-11-19; drop each ignore when upstream moves off it
-# (tracked in ROADMAP.md).
+# wasmer / wasmtime. Each has an exit row in ROADMAP.md; cargo-deny does not enforce the EXPIRES dates.
 ignore = [
-    { id = "RUSTSEC-2025-0141", reason = "bincode via wasmer / wasmer-wasix unmaintained, transitive only; EXPIRES 2026-12-17, re-check then; https://rustsec.org/advisories/RUSTSEC-2025-0141" },
-    { id = "RUSTSEC-2024-0436", reason = "paste via wasmer and wasmtime unmaintained, transitive only; EXPIRES 2026-12-17, re-check then; https://rustsec.org/advisories/RUSTSEC-2024-0436" },
-    { id = "RUSTSEC-2026-0173", reason = "proc-macro-error2 via wasmer unmaintained, transitive only; EXPIRES 2026-12-17, re-check then; https://rustsec.org/advisories/RUSTSEC-2026-0173" },
+    { id = "RUSTSEC-2025-0141", reason = "bincode via virtual-net / wasmer-journal / wasmer-wasix; exit: upstream change to wasmer (ROADMAP.md); renewed once (PM, CireSnave 2026-12-04, board 555 A), never again; EXPIRES 2027-01-16; https://rustsec.org/advisories/RUSTSEC-2025-0141" },
+    { id = "RUSTSEC-2024-0436", reason = "paste via wasmer and linker-utils; exit: upstream change to the pastey fork (ROADMAP.md); renewed once (PM, CireSnave 2026-12-04, board 555 A), never again; EXPIRES 2027-01-16; https://rustsec.org/advisories/RUSTSEC-2024-0436" },
+    { id = "RUSTSEC-2026-0173", reason = "proc-macro-error2 via wasmer-derive; exit: upstream change to syn::Error (ROADMAP.md); renewed once (PM, CireSnave 2026-12-04, board 555 A), never again; EXPIRES 2027-01-16; https://rustsec.org/advisories/RUSTSEC-2026-0173" },
     { id = "RUSTSEC-2026-0543", reason = "renewed once (PM, CireSnave 2026-12-04, board 553 A); held by saffron via wasmer-config (wasmer-wasix); drop the ignore when wasmer ships a chrono-free release; EXPIRES 2027-01-16; https://rustsec.org/advisories/RUSTSEC-2026-0543" },
 ]
 

@@ -1,5 +1,9 @@
 # Changelog
 
+## [0.8.2] - 2026-12-05 (allocated by pm-assist; advisory exits; not breaking)
+
+- `cargo deny` ignores for bincode, paste and proc-macro-error2 renewed to 2027-01-16; the ROADMAP names the exit plan for each. No code change.
+
 ## [0.8.1] - 2026-12-05 - Security: wasmtime 51.0.1 (allocated by pm-assist; not breaking)
 
 ### Security

@@ -397,12 +397,13 @@ fn allowed_hosts_network_checks_the_address() {
         "127.0.0.1 connected but port {port} accepted nothing"
     );
     // 127.0.0.2 reaches the same 0.0.0.0 listener if it is let through.
-    assert_ne!(connect(i, LOOPBACK_2, port), WASI_ERRNO_SUCCESS);
+    let errno = connect(i, LOOPBACK_2, port);
+    // Look at the listener before asserting, so a guest that got through is reported too.
     // A local address of 127.0.0.2 means the guest got through; anything else is a stray.
     let extra = accepted(&listener);
     assert!(
-        extra.is_none(),
-        "second connection on port {port}: {extra:?}"
+        errno != WASI_ERRNO_SUCCESS && extra.is_none(),
+        "127.0.0.2 on port {port}: errno {errno}, second connection {extra:?}"
     );
 }
 

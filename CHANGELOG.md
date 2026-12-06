@@ -386,7 +386,7 @@ let result: i32 = sandbox.call_function(instance_id, "add", (5, 3)).await?;
 let result: i32 = wasm_sandbox::run("my_module.wasm", "add", &(5, 3)).await?;
 ```
 
-## [Unreleased]
+## [0.8.4] - 2026-12-06 (allocated by pm-assist; docs only)
 
 ### Added
 

@@ -1,5 +1,9 @@
 # Changelog
 
+## [0.8.4] - 2026-12-06 (allocated by pm-assist; docs only)
+
+- Advisory exits: the ROADMAP gives dated upstream asks and one fallback (drop the Wasmer backend), and the `cargo deny` ignore reasons say the same. No code change.
+
 ## [0.8.3] - 2026-12-05 (allocated by pm-assist; test only)
 
 - Test only: `allowed_hosts_network_checks_the_address` reports the port and connection addresses when it fails. The cause of its one failure is still unknown. No code change.
@@ -386,7 +390,7 @@ let result: i32 = sandbox.call_function(instance_id, "add", (5, 3)).await?;
 let result: i32 = wasm_sandbox::run("my_module.wasm", "add", &(5, 3)).await?;
 ```
 
-## [0.8.4] - 2026-12-06 (allocated by pm-assist; docs only)
+## [Unreleased]
 
 ### Added
 

@@ -4,7 +4,7 @@
 
 ### Security
 
-- Requires `serde_json` 1.0.157 or newer: it fixes RUSTSEC-2026-0649, 0650 and 0659. 0650 lets crafted input overflow the stack while parsing a `Value`.
+- `serde_json` minimum -> 1.0.157 (RUSTSEC-2026-0649, 0650, 0659).
 - Lock file: `serde` 1.0.230 (1.0.229 was yanked).
 
 ### Changed

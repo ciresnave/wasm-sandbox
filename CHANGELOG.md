@@ -1,6 +1,6 @@
 # Changelog
 
-## [Unreleased] - Security: serde_json 1.0.157
+## [0.8.5] - 2026-12-14 (allocated by pm-assist; dependency advisories; not breaking)
 
 ### Security
 

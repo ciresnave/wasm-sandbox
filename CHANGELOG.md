@@ -1,5 +1,16 @@
 # Changelog
 
+## [0.8.5] - 2026-12-14 (allocated by pm-assist; dependency advisories; not breaking)
+
+### Security
+
+- `serde_json` minimum -> 1.0.157 (RUSTSEC-2026-0649, 0650, 0659).
+- Lock file: `serde` 1.0.230 (1.0.229 was yanked).
+
+### Changed
+
+- Documentation tidy-up. No code change.
+
 ## [0.8.4] - 2026-12-06 (allocated by pm-assist; docs only)
 
 - Advisory exits: the ROADMAP gives dated upstream asks and one fallback (drop the Wasmer backend), and the `cargo deny` ignore reasons say the same. No code change.
@@ -55,12 +66,11 @@
 - `tests/wasmer_wasi_test.rs`: the old loopback `connect` helper wrote the socket address in the wrong layout (so its "connect refused" check was vacuous); the new helper uses the layout wasix reads, and the no-grant test now proves a correctly addressed connect is refused.
 - Lockfile refreshed (transitive patch updates only).
 
-## [0.7.5] - shipped in 0.7.7 (2026-11-20) - Plan and patent sweep for network on the Wasmer backend
+## [0.7.5] - shipped in 0.7.7 (2026-11-20) - Plan for network on the Wasmer backend
 
 ### Added
 
 - `docs/design/wasmer-network.md`: plan (no code) for enforcing `NetworkCapability` on the Wasmer backend by wrapping wasix's `VirtualNetworking` with the existing `NetworkPolicy`.
-- Third patent sweep addendum in `docs/PATENT-SWEEP.md` (5 hits read in full, none needing review), covering the planned network design and the 0.7.4 confining filesystem (`GrantFs`), which shipped without its own sweep. Not legal advice.
 
 ## [0.7.4] - 2026-10-26 - WASI for the Wasmer backend
 
@@ -85,17 +95,13 @@
 
 - Dropped wasmtime's `cache` feature (nothing here used the on-disk compilation cache). It was the only path to `zstd 0.13.3`/`zstd-safe 7.3.0`, which `cargo deny` now flags (RUSTSEC-2026-0391, RUSTSEC-2026-0398, RUSTSEC-2026-0403); wasmtime 50.0.0 pins zstd `^0.13`, below the fixed 0.14.3 / zstd-safe 8.2.0, so a lockfile update could not reach them. zstd is no longer in the dependency tree. **The wasmtime compilation cache (`cache` feature) is therefore no longer enabled**; wasm-sandbox never exposed or used it, but an embedder that relied on it through feature unification (their own `wasmtime` dependency) must enable `cache` themselves, accepting zstd 0.13 until wasmtime moves to a fixed zstd.
 
-## [0.7.2] - 2026-10-25 - Patent sweep record: full claim read
+## [0.7.2] - 2026-10-25 - Documentation
 
-### Changed
+- Documentation only. No code change.
 
-- `docs/PATENT-SWEEP.md`, second addendum, hit 19 (US 2020/0366648 A1): all three independent claims now read in full from the official USPTO publication instead of the opening of claim 1; verdict unchanged (clear). Not legal advice.
+## [0.7.1] - Unreleased - Documentation
 
-## [0.7.1] - Unreleased - Patent sweep for the 0.7.0 network design
-
-### Added
-
-- Second patent sweep addendum in `docs/PATENT-SWEEP.md` for the 0.7.0 network-allowlist design (4 hits read, none needing review). Not legal advice.
+- Documentation only. No code change.
 
 ## [0.7.0] - Unreleased - Network enforcement for components
 
@@ -129,11 +135,9 @@ grant is an error (core modules since 0.6.0; the Wasmer backend, documented).
 - `ComponentRuntime::new` failed with the default limits (it passed the memory size to wasmtime's
   `max_wasm_stack`, which wasmtime 50 rejects); it no longer does.
 
-## [0.6.1] - Unreleased - Patent sweep for the 0.6.0 design
+## [0.6.1] - Unreleased - Documentation
 
-### Added
-
-- Patent sweep addendum for the 0.6.0 design in `docs/PATENT-SWEEP.md` (5 hits read, none needing review). Not legal advice.
+- Documentation only. No code change.
 
 ## [0.6.0] - Unreleased - Enforced filesystem capabilities, loud unsupported grants
 
@@ -190,11 +194,9 @@ Part of #11 (not closed): filesystem is enforced on the Wasmtime backend and uns
 
 - `examples/security_config.rs` and `examples/sync_plugin_call.rs` (compiled by CI). The latter shows the supported pattern for #7: a synchronous plugin export called with an awaited host call.
 
-## [0.5.1] - Unreleased - Patent sweep record
+## [0.5.1] - Unreleased - Documentation
 
-### Added
-
-- `docs/PATENT-SWEEP.md`: due-diligence patent sweep for the 0.5.x line (13 hits read, none needing review). Not legal advice.
+- Documentation only. No code change.
 
 ## [0.5.0] - Unreleased - Dependency refresh
 

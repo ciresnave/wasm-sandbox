@@ -51,6 +51,6 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: ciresnave/coderipper/.github/actions/cargo-deny@7c9fd1f8bc0fadf3d09b872ed873f73a5898e4c0 # coderipper 0.52.6 (cargo-deny 0.20.2, SHA-256 checked)
+      - uses: ciresnave/coderipper/.github/actions/cargo-deny@28e8dec6ee5376835ad7f76ca94dec315a8232a7 # coderipper 0.52.7 (cargo-deny 0.20.2, SHA-256 checked)
         with:
           command: check

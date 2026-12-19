@@ -635,8 +635,6 @@ let sandbox = WasmSandbox::builder()
     .source("network_client.rs")
     .allow_capability(Capability::Network)
     .allowed_hosts(&["api.example.com"])
-    .network_timeout(Duration::from_secs(30))
-    .max_connections(10)
     .build()
     .await?;
 

@@ -103,6 +103,10 @@ impl IsolationLevel {
 
 ## Tenant Management
 
+The code below is an illustrative design sketch written for this guide. The crate has no `TenantManager`,
+`TenantContext` or `ResourceAllocator`; build the equivalent in your application on top of one
+`WasmSandbox` (or one instance) per tenant.
+
 ```rust
 pub struct TenantManager {
     tenants: HashMap<TenantId, TenantContext>,

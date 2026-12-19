@@ -1,5 +1,9 @@
 # Changelog
 
+## [0.8.8] - 2026-12-19 (allocated by pm-assist; docs and example only; not breaking)
+
+- Documentation: the hot-reload guide rewritten to the real API with a compiled example; exit rows updated. No library change.
+
 ## [0.8.7] - 2026-12-19 (allocated by pm-assist; dependency advisories; not breaking)
 
 ### Security

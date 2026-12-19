@@ -64,7 +64,7 @@ This directory contains comprehensive documentation for wasm-sandbox. All docume
 ### Advanced Topics
 
 - **[Plugin Development](guides/plugin-development.md)** - Creating secure plugins (planned)
-- **[Hot Reload](guides/hot-reload.md)** - Dynamic module updates (planned)
+- **[Hot Reload](guides/hot-reload.md)** - Replacing a loaded module at runtime (host-side pattern and example)
 - **[Streaming Data](guides/streaming.md)** - Large data processing patterns (planned)
 - **[Production Deployment](guides/production.md)** - Production considerations (planned)
 

@@ -446,10 +446,7 @@ impl PluginSandboxFactory {
             limits.max_fuel = Some(100_000_000);           // 100M instructions
         }
         
-        if metadata.capabilities.contains(&"network".to_string()) {
-            limits.max_network_connections = Some(20);
-            limits.network_timeout = Some(Duration::from_secs(60));
-        }
+        // Network access is a capability grant (NetworkCapability), not a ResourceLimits field.
         
         limits
     }

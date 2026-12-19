@@ -219,31 +219,9 @@ let sandbox = WasmSandbox::builder()
 
 ### Connection Limits
 
-Control network usage to prevent abuse:
-
-```rust
-use wasm_sandbox::NetworkLimits;
-
-let sandbox = WasmSandbox::builder()
-    .source("network_client.rs")
-    .resource_limits(ResourceLimits {
-        // Connection limits
-        max_connections: Some(10),           // 10 concurrent connections
-        max_requests_per_second: Some(100),  // Rate limiting
-        
-        // Data transfer limits
-        max_upload_bytes: Some(10 * 1024 * 1024),   // 10MB upload
-        max_download_bytes: Some(100 * 1024 * 1024), // 100MB download
-        
-        // Timeout settings
-        network_timeout: Some(Duration::from_secs(30)), // 30 second timeout
-        connect_timeout: Some(Duration::from_secs(10)),  // 10 second connect
-        
-        ..ResourceLimits::default()
-    })
-    .build()
-    .await?;
-```
+Network access is a capability grant, not a resource limit: this crate has no `NetworkLimits` type and no
+connection, rate, transfer or network-timeout limits. See [Security Configuration](security-config.md)
+for `NetworkCapability` and the host allow-list.
 
 ### Bandwidth Monitoring
 
@@ -359,43 +337,13 @@ let sandbox = WasmSandbox::builder()
 
 ### Auto-scaling Resources
 
-```rust
-use wasm_sandbox::{AutoScaler, ScalingPolicy};
-
-let auto_scaler = AutoScaler::new()
-    .memory_policy(ScalingPolicy {
-        min_limit: 16 * 1024 * 1024,   // 16MB minimum
-        max_limit: 512 * 1024 * 1024,  // 512MB maximum
-        scale_up_threshold: 80,         // Scale up at 80% usage
-        scale_down_threshold: 30,       // Scale down at 30% usage
-    })
-    .timeout_policy(ScalingPolicy {
-        min_timeout: Duration::from_secs(10),   // 10 second minimum
-        max_timeout: Duration::from_secs(300),  // 5 minute maximum
-        adjustment_factor: 1.5,                 // 50% increase/decrease
-    });
-
-let sandbox = WasmSandbox::builder()
-    .source("adaptive_app.rs")
-    .auto_scaler(auto_scaler)
-    .build()
-    .await?;
-```
+The crate has no auto-scaler: limits are fixed when an instance is created. To change them, create a new
+instance with different `ResourceLimits` and retire the old one.
 
 ### Load Balancing
 
-```rust
-use wasm_sandbox::LoadBalancer;
-
-let load_balancer = LoadBalancer::new()
-    .max_concurrent_executions(100)
-    .queue_size(1000)
-    .timeout_duration(Duration::from_secs(60))
-    .overflow_strategy(OverflowStrategy::DropOldest);
-
-// Distribute load across multiple sandbox instances
-let result = load_balancer.execute("heavy_computation", &input).await?;
-```
+The crate has no load balancer or queue. To spread work, keep several instances (or sandboxes) and
+choose between them in your application, for example with a `tokio::sync::Semaphore` to bound concurrency.
 
 ## Resource Profiles
 

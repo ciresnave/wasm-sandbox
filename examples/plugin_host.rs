@@ -21,9 +21,7 @@ async fn main() -> Result<()> {
     };
     let instance_id = sandbox.create_instance(module_id, Some(config))?;
 
-    let sum: i32 = sandbox
-        .call_function(instance_id, "add", (20, 22))
-        .await?;
+    let sum: i32 = sandbox.call_function(instance_id, "add", (20, 22)).await?;
     println!("add = {sum}");
     assert_eq!(sum, 42);
     Ok(())

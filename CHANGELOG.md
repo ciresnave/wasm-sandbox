@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.8.7] - 2026-12-19 (allocated by pm-assist; dependency advisories; not breaking)
+
+### Security
+
+- wasmtime 51.0.2 (RUSTSEC-2026-0691, 0692 and others); dependencies at their latest versions; four unused dev-dependencies dropped.
+
 ## [0.8.5] - 2026-12-14 (allocated by pm-assist; dependency advisories; not breaking)
 
 ### Security
@@ -468,7 +474,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Migration Path**: Existing concrete type usage continues to work seamlessly
 - **Performance**: Zero-cost abstractions maintained for direct usage
 
-## [0.8.7] - 2026-12-19 (allocated by pm-assist; dependency advisories; not breaking)
+## [Unreleased]
 
 ## [0.1.0] - 2024-01-XX
 

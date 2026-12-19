@@ -468,7 +468,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Migration Path**: Existing concrete type usage continues to work seamlessly
 - **Performance**: Zero-cost abstractions maintained for direct usage
 
-## [Unreleased]
+## [0.8.7] - 2026-12-19 (allocated by pm-assist; dependency advisories; not breaking)
 
 ## [0.1.0] - 2024-01-XX
 

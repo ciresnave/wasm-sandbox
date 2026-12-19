@@ -225,72 +225,24 @@ for `NetworkCapability` and the host allow-list.
 
 ### Bandwidth Monitoring
 
-```rust
-let sandbox = WasmSandbox::builder()
-    .source("bandwidth_monitor.rs")
-    .enable_network_monitoring(true)
-    .network_callback(|stats: NetworkStats| {
-        println!("Bytes sent: {}, received: {}", stats.bytes_sent, stats.bytes_received);
-        println!("Active connections: {}", stats.active_connections);
-        
-        // Alert on high bandwidth usage
-        if stats.bytes_received > 50 * 1024 * 1024 { // 50MB
-            println!("⚠️ High bandwidth usage detected");
-        }
-    })
-    .build()
-    .await?;
-```
+The crate does not meter network traffic and has no `network_callback` or `NetworkStats`. The monitor
+records only the number of network requests (`ResourceMonitor::record_network_request`).
 
 ## Resource Monitoring and Alerting
 
-### Comprehensive Resource Monitoring
+### Reading Resource Usage
+
+Every instance has a monitor. Read it with `WasmSandbox::get_instance_resource_usage`, which returns a
+`DetailedResourceUsage` (memory, CPU and I/O counters plus a timeline of snapshots):
 
 ```rust
-use wasm_sandbox::{ResourceMonitor, Alert, AlertLevel};
-
-let monitor = ResourceMonitor::new()
-    .memory_threshold(80) // Alert at 80% memory usage
-    .cpu_threshold(90)    // Alert at 90% CPU usage
-    .io_threshold(1000)   // Alert at 1000 IOPS
-    .network_threshold(100 * 1024 * 1024) // Alert at 100MB/s
-    .alert_callback(|alert: Alert| {
-        match alert.level {
-            AlertLevel::Warning => {
-                println!("⚠️ Warning: {}", alert.message);
-            }
-            AlertLevel::Critical => {
-                println!("🚨 Critical: {}", alert.message);
-                // Take immediate action
-            }
-        }
-    });
-
-let sandbox = WasmSandbox::builder()
-    .source("monitored_app.rs")
-    .resource_monitor(monitor)
-    .build()
-    .await?;
+let usage = sandbox.get_instance_resource_usage(instance_id)?;
+println!("{usage:#?}");
 ```
 
-### Resource Usage Reports
-
-Generate detailed resource usage reports:
-
-```rust
-let result = sandbox.call_with_detailed_monitoring("process_data", &input).await?;
-
-// Get comprehensive resource report
-let report = result.resource_report;
-
-println!("=== Resource Usage Report ===");
-println!("Execution time: {:?}", report.execution_time);
-println!("Peak memory: {} MB", report.peak_memory_bytes / 1024 / 1024);
-println!("Fuel consumed: {}", report.fuel_consumed);
-println!("File operations: {}", report.file_operations);
-println!("Network requests: {}", report.network_requests);
-println!("Bytes transferred: {}", report.bytes_transferred);
-```
+There are no built-in thresholds, alerts or callbacks (`Alert`, `AlertLevel` and `alert_callback` do not
+exist). To alert, poll `get_instance_resource_usage` from your own task and compare the counters with the
+limits you set.
 
 ## Performance Optimization
 
@@ -347,50 +299,10 @@ choose between them in your application, for example with a `tokio::sync::Semaph
 
 ## Resource Profiles
 
-### Predefined Resource Profiles
-
-```rust
-use wasm_sandbox::ResourceProfile;
-
-// Lightweight profile for simple tasks
-let sandbox = WasmSandbox::builder()
-    .source("simple_task.rs")
-    .resource_profile(ResourceProfile::Lightweight)
-    .build()
-    .await?;
-
-// Standard profile for typical applications
-let sandbox = WasmSandbox::builder()
-    .source("standard_app.rs")
-    .resource_profile(ResourceProfile::Standard)
-    .build()
-    .await?;
-
-// High-performance profile for intensive workloads
-let sandbox = WasmSandbox::builder()
-    .source("intensive_app.rs")
-    .resource_profile(ResourceProfile::HighPerformance)
-    .build()
-    .await?;
-```
-
-### Custom Resource Profiles
-
-```rust
-let custom_profile = ResourceProfile::custom()
-    .memory_mb(256)
-    .timeout_seconds(120)
-    .fuel_limit(50_000_000)
-    .max_file_size_mb(200)
-    .max_connections(20)
-    .build();
-
-let sandbox = WasmSandbox::builder()
-    .source("custom_app.rs")
-    .resource_profile(custom_profile)
-    .build()
-    .await?;
-```
+There is no `ResourceProfile` type or `.resource_profile(..)` builder method. A "profile" is just a
+`ResourceLimits` value: start from `ResourceLimits::default()` and set the fields you need
+(`memory`, `cpu`, `io`, `time` and `fuel`), then pass it in the instance configuration. Keep the values you
+reuse in your own `fn light_limits() -> ResourceLimits` helpers.
 
 ## Troubleshooting Resource Issues
 

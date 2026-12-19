@@ -1,6 +1,6 @@
 [package]
 name = "wasm-sandbox"
-version = "0.8.6"
+version = "0.8.7"
 edition = "2024"
 rust-version = "1.99"
 description = "A secure WebAssembly sandbox with dead-simple ease of use, progressive complexity APIs, and comprehensive safety controls"
@@ -27,17 +27,16 @@ exclude = [
 # WebAssembly runtime
 # wasmtime default features minus "cache": nothing here uses the on-disk compilation cache, and it
 # pulls zstd 0.13 (RUSTSEC-2026-0391/0398/0403), which wasmtime 50.0.0 pins below the fixed 0.14.
-wasmtime = { version = "51.0.1", default-features = false, features = ["anyhow", "async", "backtrace", "gc", "gc-copying", "gc-drc", "gc-null", "wat", "profiling", "parallel-compilation", "cranelift", "pooling-allocator", "demangle", "addr2line", "coredump", "debug-builtins", "runtime", "component-model", "component-model-async", "threads", "stack-switching", "std", "debug", "compile-time-builtins", "wit-parser"] }
-wasmtime-wasi = "51.0.1"
+wasmtime = { version = "51.0.2", default-features = false, features = ["anyhow", "async", "backtrace", "gc", "gc-copying", "gc-drc", "gc-null", "wat", "profiling", "parallel-compilation", "cranelift", "pooling-allocator", "demangle", "addr2line", "coredump", "debug-builtins", "runtime", "component-model", "component-model-async", "threads", "stack-switching", "std", "debug", "compile-time-builtins", "wit-parser"] }
+wasmtime-wasi = "51.0.2"
 
 # Security: Force minimum versions for security fixes
 idna = "1.1.0"
 
 # Async runtime
-tokio = { version = "1.54.1", features = ["full"] }
-async-trait = "0.1.73"
+tokio = { version = "1.54.2", features = ["full"] }
+async-trait = "0.1.92"
 futures = "0.3.28"
-tokio-stream = "0.1.14"
 async-stream = "0.3.5"
 
 # Serialization
@@ -74,10 +73,7 @@ wasmer-wasix = { version = "0.706.0", optional = true }
 
 [dev-dependencies]
 criterion = { version = "0.8.2", features = ["async_tokio"] }
-mockall = "0.15.0"
-rstest = "0.28.0"
-tokio-test = "0.4.3"
-ctrlc = "3.4.1"
+ctrlc = "3.5.4"
 sha2 = "0.11.1"
 
 [features]

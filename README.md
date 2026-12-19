@@ -6,9 +6,9 @@
 
 A secure WebAssembly sandbox for running untrusted code with **dead-simple ease of use**, flexible host-guest communication, comprehensive resource limits, and capability-based security.
 
-## ✨ NEW in v0.3.0: Ease-of-Use Revolution
+## Progressive complexity APIs
 
-We've completely reimagined the developer experience with **progressive complexity APIs**:
+Three levels, from one call to full control. Each snippet is a fragment: it assumes `use std::time::Duration; use wasm_sandbox::WasmSandbox;` and an `async fn` that returns `Result<_, wasm_sandbox::Error>` (the `?` operator needs one). Sources like `calculator.rs` are compiled to WebAssembly for you first.
 
 ### 🚀 One-Line Execution (Dead Simple)
 
@@ -50,7 +50,7 @@ let sandbox = WasmSandbox::builder()
 - **📊 Resource Control**: Instruction (fuel) limits, environment-variable allow-lists, filesystem directory grants (read-only or read-write) and, for components, network allow-lists are enforced; a grant the runtime cannot honour is an error
 - **🔄 Async/Await**: Full async support for non-blocking operations
 
-## ✨ NEW Major Additions in v0.4.0
+## Component model, Python bindings and streaming
 
 ### 🧩 WebAssembly Component Model
 
@@ -66,18 +66,7 @@ Process datasets larger than memory with efficient streaming APIs for real-time 
 
 ## Usage Examples
 
-### Ultra-Simple Usage (Coming in v0.3.0)
-
-```rust
-// One line: auto-compile and run
-let result: i32 = wasm_sandbox::run("./calculator.rs", "add", &(5, 3))?;
-
-// Auto-compile project and reuse
-let sandbox = WasmSandbox::from_source("./my_project/")?;
-let result = sandbox.call("process_data", &input)?;
-```
-
-### Current API (v0.2.0)
+### Loading a module and calling a function
 
 #### Basic Sandbox Usage
 
@@ -155,14 +144,14 @@ Add this to your `Cargo.toml`:
 
 ```toml
 [dependencies]
-wasm-sandbox = "0.2.0"
+wasm-sandbox = "0.8"
 ```
 
 For all features including Wasmer runtime support:
 
 ```toml
 [dependencies]
-wasm-sandbox = { version = "0.2.0", features = ["all-runtimes"] }
+wasm-sandbox = { version = "0.8", features = ["all-runtimes"] }
 ```
 
 ## Architecture Overview
@@ -175,6 +164,8 @@ The crate features a **trait-based architecture** with two main patterns:
 This design allows for maximum flexibility while maintaining type safety. See [`docs/design/TRAIT_DESIGN.md`](docs/design/TRAIT_DESIGN.md) for detailed information.
 
 ## Quick Start
+
+`module.wasm` is any WebAssembly module that exports `add(i32, i32) -> i32` (a Rust `extern "C" fn add(a: i32, b: i32) -> i32` built for a wasm32 target is enough; see [`examples/sync_plugin_call.rs`](examples/sync_plugin_call.rs), which runs this same call against `fixtures/test_module.wasm`). Arguments are passed as one serialisable value, so two integers are the tuple `&(5, 3)`, and the return type is whatever the result deserialises into.
 
 ```rust
 use wasm_sandbox::WasmSandbox;
@@ -322,7 +313,7 @@ See [`examples/README.md`](examples/README.md) for detailed descriptions and usa
 ### For New Users
 
 - **[Quick Start](#quick-start)** - Get up and running in minutes
-- **[Installation Guide](docs/guides/MIGRATION.md)** - Detailed installation and setup
+- **[Installation](#installation)** - Add the crate; [`docs/guides/installation.md`](docs/guides/installation.md) has platform notes
 - **[Basic Tutorial](docs/guides/basic-tutorial.md)** - Step-by-step first application *(planned)*
 - **[Examples](examples/README.md)** - Working code examples
 
@@ -337,7 +328,7 @@ See [`examples/README.md`](examples/README.md) for detailed descriptions and usa
 - **[Trait Design](docs/design/TRAIT_DESIGN.md)** - Architecture and trait patterns
 - **[Generic Plugin System](docs/design/GENERIC_PLUGIN_DESIGN.md)** - Plugin development framework
 - **[Migration Guide](docs/guides/MIGRATION.md)** - Upgrading between versions
-- **[Security Configuration](docs/guides/security-config.md)** - Capability and resource management *(planned)*
+- **[Security Configuration](docs/guides/security-config.md)** - Capability and resource management
 
 ### Complete Documentation Index
 

@@ -1,5 +1,9 @@
 # Changelog
 
+## [0.8.10] - 2026-12-19 (allocated by pm-assist; docs only, not breaking)
+
+- Documentation: README fresh-eyes trial fixes and the resource-management guide. No library change.
+
 ## [0.8.9] - 2026-12-19 (allocated by pm-assist; CI only, not breaking)
 
 - CI only: an MSRV check job and an examples smoke-run job. No library change.

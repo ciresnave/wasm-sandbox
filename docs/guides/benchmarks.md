@@ -8,6 +8,8 @@ Comprehensive benchmarking suite for measuring and optimizing wasm-sandbox perfo
 
 ### Core Performance Benchmarks
 
+> **Does not compile as written:** this example imports names that do not exist in the crate: `BenchmarkConfig` (no equivalent; planned or illustrative). Treat it as a sketch; see [Security Configuration](security-config.md) and the [API reference](https://docs.rs/wasm-sandbox) for the real API.
+
 ```rust
 use criterion::{Criterion, BenchmarkId, Throughput};
 use wasm_sandbox::{WasmSandbox, BenchmarkConfig};

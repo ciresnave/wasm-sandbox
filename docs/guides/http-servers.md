@@ -12,6 +12,8 @@ HTTP servers with wasm-sandbox enable secure processing of user requests, plugin
 
 ### Simple Request Handler
 
+> **Does not compile as written:** this example imports names that do not exist in the crate: `SecurityPolicy` -> `Capabilities`. Treat it as a sketch; see [Security Configuration](security-config.md) and the [API reference](https://docs.rs/wasm-sandbox) for the real API.
+
 ```rust
 use axum::{
     extract::{Path, Query, Json},

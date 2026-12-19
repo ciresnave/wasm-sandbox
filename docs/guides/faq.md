@@ -197,6 +197,8 @@ let sandbox = WasmSandbox::builder()
 
 **A:** Use built-in profiling tools:
 
+> **Does not compile as written:** this example imports names that do not exist in the crate: `ProfileConfig` (no equivalent; planned or illustrative). Treat it as a sketch; see [Security Configuration](security-config.md) and the [API reference](https://docs.rs/wasm-sandbox) for the real API.
+
 ```rust
 use wasm_sandbox::profiling::{Profiler, ProfileConfig};
 
@@ -273,6 +275,8 @@ pub fn fibonacci(n: u32) -> u32 {
 ### Q: How do I handle errors in sandboxed code?
 
 **A:** Implement comprehensive error handling:
+
+> **Does not compile as written:** this example imports names that do not exist in the crate: `WasmError` -> `Error`. Treat it as a sketch; see [Security Configuration](security-config.md) and the [API reference](https://docs.rs/wasm-sandbox) for the real API.
 
 ```rust
 use wasm_sandbox::{WasmError, ErrorKind};

@@ -29,6 +29,8 @@ async fn main() -> Result<()> {
 
 ### Mathematical Operations
 
+> **Does not compile as written:** this example imports names that do not exist in the crate: `SecurityPolicy` -> `Capabilities`. Treat it as a sketch; see [Security Configuration](security-config.md) and the [API reference](https://docs.rs/wasm-sandbox) for the real API.
+
 ```rust
 use wasm_sandbox::{WasmSandbox, SecurityPolicy};
 
@@ -59,6 +61,8 @@ async fn main() -> Result<()> {
 ## Data Processing Examples
 
 ### JSON Data Processing
+
+> **Does not compile as written:** this example imports names that do not exist in the crate: `SerializationFormat` (no equivalent; planned or illustrative). Treat it as a sketch; see [Security Configuration](security-config.md) and the [API reference](https://docs.rs/wasm-sandbox) for the real API.
 
 ```rust
 use serde::{Deserialize, Serialize};
@@ -117,6 +121,8 @@ async fn main() -> Result<()> {
 
 ### File Processing Pipeline
 
+> **Does not compile as written:** this example imports names that do not exist in the crate: `SecurityPolicy` -> `Capabilities`. Treat it as a sketch; see [Security Configuration](security-config.md) and the [API reference](https://docs.rs/wasm-sandbox) for the real API.
+
 ```rust
 use std::path::PathBuf;
 use wasm_sandbox::{WasmSandbox, Capability, SecurityPolicy};
@@ -158,6 +164,8 @@ async fn main() -> Result<()> {
 ## Web Service Examples
 
 ### HTTP Server Integration
+
+> **Does not compile as written:** this example imports names that do not exist in the crate: `SecurityPolicy` -> `Capabilities`. Treat it as a sketch; see [Security Configuration](security-config.md) and the [API reference](https://docs.rs/wasm-sandbox) for the real API.
 
 ```rust
 use axum::{extract::Query, response::Json, routing::post, Router};
@@ -228,6 +236,8 @@ async fn main() {
 ```
 
 ### Microservice Architecture
+
+> **Does not compile as written:** this example imports names that do not exist in the crate: `SandboxPool` (no equivalent; planned or illustrative). Treat it as a sketch; see [Security Configuration](security-config.md) and the [API reference](https://docs.rs/wasm-sandbox) for the real API.
 
 ```rust
 use std::sync::Arc;
@@ -318,6 +328,8 @@ impl ServiceMetrics {
 ## Plugin System Examples
 
 ### Dynamic Plugin Loading
+
+> **Does not compile as written:** this example imports names that do not exist in the crate: `PluginManager` -> `PluginRegistry (a trait; the crate ships no implementation)`; `PluginMetadata` -> `PluginManifest`. Treat it as a sketch; see [Security Configuration](security-config.md) and the [API reference](https://docs.rs/wasm-sandbox) for the real API.
 
 ```rust
 use std::collections::HashMap;
@@ -440,6 +452,8 @@ async fn main() -> Result<()> {
 
 ### Large File Processing
 
+> **Does not compile as written:** this example imports names that do not exist in the crate: `StreamProcessor` -> `StreamingExecutor`; `StreamingSandbox` -> `StreamingExecutor`. Treat it as a sketch; see [Security Configuration](security-config.md) and the [API reference](https://docs.rs/wasm-sandbox) for the real API.
+
 ```rust
 use futures::StreamExt;
 use wasm_sandbox::{StreamingSandbox, StreamProcessor};
@@ -487,6 +501,8 @@ async fn main() -> Result<()> {
 ```
 
 ### Real-time Data Processing
+
+> **Does not compile as written:** this example imports names that do not exist in the crate: `StreamConfig` -> `StreamingConfig`; `StreamingSandbox` -> `StreamingExecutor`. Treat it as a sketch; see [Security Configuration](security-config.md) and the [API reference](https://docs.rs/wasm-sandbox) for the real API.
 
 ```rust
 use tokio_stream::wrappers::ReceiverStream;
@@ -564,6 +580,8 @@ struct SensorReading {
 
 ### Sandboxed Script Execution
 
+> **Does not compile as written:** this example imports names that do not exist in the crate: `SecurityPolicy` -> `Capabilities`. Treat it as a sketch; see [Security Configuration](security-config.md) and the [API reference](https://docs.rs/wasm-sandbox) for the real API.
+
 ```rust
 use wasm_sandbox::{WasmSandbox, SecurityPolicy, Capability};
 
@@ -614,6 +632,8 @@ async fn main() -> Result<()> {
 ```
 
 ### Multi-tenant Execution
+
+> **Does not compile as written:** this example imports names that do not exist in the crate: `ResourceQuota` (no equivalent; planned or illustrative); `TenantIsolation` (no equivalent; planned or illustrative). Treat it as a sketch; see [Security Configuration](security-config.md) and the [API reference](https://docs.rs/wasm-sandbox) for the real API.
 
 ```rust
 use std::collections::HashMap;
@@ -725,6 +745,8 @@ async fn main() -> Result<()> {
 
 ### Parallel Processing
 
+> **Does not compile as written:** this example imports names that do not exist in the crate: `SandboxPool` (no equivalent; planned or illustrative). Treat it as a sketch; see [Security Configuration](security-config.md) and the [API reference](https://docs.rs/wasm-sandbox) for the real API.
+
 ```rust
 use futures::stream::{FuturesUnordered, StreamExt};
 use wasm_sandbox::{SandboxPool, WasmSandbox};
@@ -781,6 +803,8 @@ async fn main() -> Result<()> {
 ```
 
 ### Cached Execution
+
+> **Does not compile as written:** this example imports names that do not exist in the crate: `ExecutionCache` (no equivalent; planned or illustrative). Treat it as a sketch; see [Security Configuration](security-config.md) and the [API reference](https://docs.rs/wasm-sandbox) for the real API.
 
 ```rust
 use std::collections::HashMap;

@@ -15,6 +15,8 @@ Multi-tenant isolation provides:
 
 ## Quick Start
 
+> **Does not compile as written:** this example imports names that do not exist in the crate: `IsolationLevel` (no equivalent; planned or illustrative); `MultiTenantSandbox` (no equivalent; planned or illustrative); `TenantConfig` (no equivalent; planned or illustrative). Treat it as a sketch; see [Security Configuration](security-config.md) and the [API reference](https://docs.rs/wasm-sandbox) for the real API.
+
 ```rust
 use wasm_sandbox::{MultiTenantSandbox, TenantConfig, IsolationLevel};
 

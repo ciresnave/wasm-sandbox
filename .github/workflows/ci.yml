@@ -37,6 +37,37 @@ jobs:
       - uses: dtolnay/rust-toolchain@686976e191b89faba57d3206551f0f330d8cb249 # stable
       - run: cargo test --all-features --locked
 
+  # The oldest compiler the crate claims to support (Cargo.toml rust-version).
+  msrv:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: dtolnay/rust-toolchain@686976e191b89faba57d3206551f0f330d8cb249 # stable
+        with:
+          toolchain: "1.99"
+      - run: cargo check --all-features --locked
+
+  # Run every example that needs no external input; a panic or non-zero exit fails the job.
+  examples:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: dtolnay/rust-toolchain@686976e191b89faba57d3206551f0f330d8cb249 # stable
+      - run: cargo build --examples --locked
+      - name: Run each example
+        run: |
+          set -u
+          ran=0
+          for f in examples/*.rs; do
+            n=$(basename "$f" .rs)
+            echo "::group::$n"
+            timeout 120 "target/debug/examples/$n" </dev/null
+            echo "::endgroup::"
+            ran=$((ran + 1))
+          done
+          echo "ran $ran examples"
+          test "$ran" -gt 0
+
   doc:
     runs-on: ubuntu-latest
     env:

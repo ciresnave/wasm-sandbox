@@ -1,5 +1,9 @@
 # Changelog
 
+## [0.8.9] - 2026-12-19 (allocated by pm-assist; CI only, not breaking)
+
+- CI only: an MSRV check job and an examples smoke-run job. No library change.
+
 ## [0.8.8] - 2026-12-19 (allocated by pm-assist; docs and example only; not breaking)
 
 - Documentation: the hot-reload guide rewritten to the real API with a compiled example; exit rows updated. No library change.

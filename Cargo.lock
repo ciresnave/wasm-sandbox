@@ -4979,7 +4979,7 @@ dependencies = [
 
 [[package]]
 name = "wasm-sandbox"
-version = "0.8.8"
+version = "0.8.9"
 dependencies = [
  "anyhow",
  "async-stream",

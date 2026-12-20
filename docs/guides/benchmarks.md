@@ -27,3 +27,22 @@ the cost of a call on a warm instance. And the `add/N` parameter is not used by 
 `_size`), so the four `add` rows measure the same work; the spread between them is noise plus the cost of
 creating a Tokio runtime each time.
 
+## `communication`
+
+Source: `benches/communication.rs`. The first two groups benchmark the channel code alone, with no guest on the
+other end; the source comments say so. They show the cost of preparing and sending a message, not a round trip.
+
+| Benchmark | What each iteration does | Best estimate |
+|---|---|---|
+| `memory_channel_throughput/send_receive/{10,100,1000,10000}` | `MemoryChannel::send_to_guest` with a zero-filled message of that many bytes | 231 ns, 262 ns, 271 ns, 250 ns |
+| `rpc_channel_calls/json_call/{10,100,1000}` | `call_guest_function_json("test_echo", ...)`; the call is expected to fail because no guest answers, and the result is discarded | 408 ns, 383 ns, 380 ns |
+| `sandbox_communication/sandbox_setup_with_module` | new sandbox, load the test module, create an instance | 2.29 ms |
+
+The memory channel numbers do not rise steadily with message size (10000 bytes came out faster than 1000), which
+is what noise at this scale looks like. Do not read a throughput figure out of them.
+
+## What is not measured
+
+There is no benchmark of warm-instance calls, of guest memory use, of security levels, or of the Wasmer
+backend. `benches/startup_fixed.rs` is not registered in `Cargo.toml`, so `cargo bench` does not run it. If you
+need those numbers, add a Criterion benchmark of your own that creates the instance once, outside `b.iter`.

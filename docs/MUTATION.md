@@ -42,10 +42,10 @@ no test in the crate called it. Unviable (does not compile): `get_detailed_usage
 78 mutants in 2 h: 70 caught, 5 missed, 3 unviable.
 
 Missed:
-- `src/monitoring.rs:98:26` `>` -> `>=` in `update_memory`: equivalent. When `current_bytes == peak_bytes` the assignment changes nothing.
+- `src/monitoring.rs:98:26` `>` -> `>=` in `update_memory`: equivalent. It only differs when `current_bytes == peak_bytes`, and then the assignment writes the same value back.
 - `src/monitoring.rs:152:9` `take_snapshot_if_needed` -> `()`
 - `src/monitoring.rs:153:51` `>=` -> `<` in `take_snapshot_if_needed`
-- `src/monitoring.rs:228:25` `>` -> `>=` in `check_resource_limit` (the `ExecutionTime` arm: equality of a wall-clock millisecond count with the limit cannot be arranged deterministically; left uncaught on purpose)
+- `src/monitoring.rs:228:25` `>` -> `>=` in `check_resource_limit` (the `ExecutionTime` arm: the mutant differs from the original only when the elapsed milliseconds equal the limit exactly. The clock keeps advancing between the call that sets the limit and the call that reads it, so any test written to hit that millisecond passes or fails by timing. Left uncaught on purpose rather than add a flaky test)
 - `src/monitoring.rs:272:13` delete the `ExecutionTime` arm in `get_utilization`
 
 Unviable: `update_memory` `>` -> `==`; `get_detailed_usage` and `get_current_usage` -> `Default::default()`.

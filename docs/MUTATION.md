@@ -139,6 +139,50 @@ Unviable (do not compile):
 - `576:9: replace WasmSandbox::get_instance_resource_usage -> Result<crate::monitoring::DetailedResourceUsage> with Ok(Default::default())`
 - `685:9: replace WasmSandboxBuilder::build -> Result<WasmSandbox> with Ok(Default::default())`
 
+## Run 7: `src/lib.rs`, with `tests/sandbox_api_test.rs` (4 tests)
+
+63 mutants in 72 min: 21 caught, 29 missed, 13 unviable (run 6: 16 / 34 / 13).
+
+Newly caught:
+- `248:9: replace <impl std::fmt::Display for InstanceId>::fmt -> std::fmt::Result with Ok(Default::default())`
+- `538:9: replace WasmSandbox::execute_main -> Result<String> with Ok(String::new())`
+- `538:9: replace WasmSandbox::execute_main -> Result<String> with Ok("xyzzy".into())`
+- `558:9: replace WasmSandbox::get_instance_mut -> Option<&mut SandboxInstance> with None`
+- `590:9: replace WasmSandbox::reset_instance -> Result<()> with Ok(())`
+
+Still missed:
+- `227:5: replace execute -> Result<String> with Ok(String::new())`
+- `227:5: replace execute -> Result<String> with Ok("xyzzy".into())`
+- `288:9: replace InstanceConfig::builder -> InstanceConfigBuilder with Default::default()`
+- `434:50: replace || with && in WasmSandbox::call_function`
+- `505:9: replace WasmSandbox::builder -> WasmSandboxBuilder with Default::default()`
+- `705:51: replace / with % in WasmSandboxBuilder::build`
+- `705:51: replace / with * in WasmSandboxBuilder::build`
+- `785:9: delete match arm "rs" in compile_source_to_wasm`
+- `786:9: delete match arm "py" in compile_source_to_wasm`
+- `787:9: delete match arm "c" | "cpp" | "cc" in compile_source_to_wasm`
+- `788:9: delete match arm "js" | "ts" in compile_source_to_wasm`
+- `789:9: delete match arm "go" in compile_source_to_wasm`
+- `808:5: replace compile_rust_to_wasm -> Result<Vec<u8>> with Ok(vec![])`
+- `808:5: replace compile_rust_to_wasm -> Result<Vec<u8>> with Ok(vec![0])`
+- `808:5: replace compile_rust_to_wasm -> Result<Vec<u8>> with Ok(vec![1])`
+- `812:8: delete ! in compile_rust_to_wasm`
+- `923:8: delete ! in compile_rust_to_wasm`
+- `949:5: replace compile_python_to_wasm -> Result<Vec<u8>> with Ok(vec![])`
+- `949:5: replace compile_python_to_wasm -> Result<Vec<u8>> with Ok(vec![0])`
+- `949:5: replace compile_python_to_wasm -> Result<Vec<u8>> with Ok(vec![1])`
+- `959:5: replace compile_c_to_wasm -> Result<Vec<u8>> with Ok(vec![])`
+- `959:5: replace compile_c_to_wasm -> Result<Vec<u8>> with Ok(vec![0])`
+- `959:5: replace compile_c_to_wasm -> Result<Vec<u8>> with Ok(vec![1])`
+- `969:5: replace compile_javascript_to_wasm -> Result<Vec<u8>> with Ok(vec![])`
+- `969:5: replace compile_javascript_to_wasm -> Result<Vec<u8>> with Ok(vec![0])`
+- `969:5: replace compile_javascript_to_wasm -> Result<Vec<u8>> with Ok(vec![1])`
+- `979:5: replace compile_go_to_wasm -> Result<Vec<u8>> with Ok(vec![])`
+- `979:5: replace compile_go_to_wasm -> Result<Vec<u8>> with Ok(vec![0])`
+- `979:5: replace compile_go_to_wasm -> Result<Vec<u8>> with Ok(vec![1])`
+
+What the survivors need: a Rust, Python, C, JavaScript or Go compiler on the test machine (`compile_*_to_wasm` and the `compile_source_to_wasm` extension arms), a guest that returns error JSON (`call_function` `||`), and an observable sandbox config (`build()` `/`). `execute` and `from_source` go through the compilers too. No test for these has been written.
+
 ## Not yet run
 
 Every other file under `src/`.

@@ -65,6 +65,80 @@ Unviable: `get_detailed_usage` and `get_current_usage` -> `Default::default()`.
 
 Caught since run 4: `take_snapshot_if_needed` -> `()` (:152), `>=` -> `<` (:153) and the deleted `ExecutionTime` arm in `get_utilization` (:272), by the two new tests `snapshots_are_taken_at_most_once_a_second` and `execution_time_utilization_grows_with_the_wall_clock`. Also `update_memory` `>` -> `==` (:98): run 4 listed it unviable and run 5 lists it caught; I did not find out why the classification changed.
 
+## Run 6: `src/lib.rs`, base ecf4fe4 (no new tests)
+
+63 mutants in 58 min: 16 caught, 34 missed, 13 unviable. Lines are `src/lib.rs:line:col: mutation`.
+No tests were added for these yet; this run is the baseline.
+
+Missed:
+- `227:5: replace execute -> Result<String> with Ok(String::new())`
+- `227:5: replace execute -> Result<String> with Ok("xyzzy".into())`
+- `248:9: replace <impl std::fmt::Display for InstanceId>::fmt -> std::fmt::Result with Ok(Default::default())`
+- `288:9: replace InstanceConfig::builder -> InstanceConfigBuilder with Default::default()`
+- `434:50: replace || with && in WasmSandbox::call_function`
+- `505:9: replace WasmSandbox::builder -> WasmSandboxBuilder with Default::default()`
+- `538:9: replace WasmSandbox::execute_main -> Result<String> with Ok(String::new())`
+- `538:9: replace WasmSandbox::execute_main -> Result<String> with Ok("xyzzy".into())`
+- `558:9: replace WasmSandbox::get_instance_mut -> Option<&mut SandboxInstance> with None`
+- `590:9: replace WasmSandbox::reset_instance -> Result<()> with Ok(())`
+- `705:51: replace / with % in WasmSandboxBuilder::build`
+- `705:51: replace / with * in WasmSandboxBuilder::build`
+- `785:9: delete match arm "rs" in compile_source_to_wasm`
+- `786:9: delete match arm "py" in compile_source_to_wasm`
+- `787:9: delete match arm "c" | "cpp" | "cc" in compile_source_to_wasm`
+- `788:9: delete match arm "js" | "ts" in compile_source_to_wasm`
+- `789:9: delete match arm "go" in compile_source_to_wasm`
+- `808:5: replace compile_rust_to_wasm -> Result<Vec<u8>> with Ok(vec![])`
+- `808:5: replace compile_rust_to_wasm -> Result<Vec<u8>> with Ok(vec![0])`
+- `808:5: replace compile_rust_to_wasm -> Result<Vec<u8>> with Ok(vec![1])`
+- `812:8: delete ! in compile_rust_to_wasm`
+- `923:8: delete ! in compile_rust_to_wasm`
+- `949:5: replace compile_python_to_wasm -> Result<Vec<u8>> with Ok(vec![])`
+- `949:5: replace compile_python_to_wasm -> Result<Vec<u8>> with Ok(vec![0])`
+- `949:5: replace compile_python_to_wasm -> Result<Vec<u8>> with Ok(vec![1])`
+- `959:5: replace compile_c_to_wasm -> Result<Vec<u8>> with Ok(vec![])`
+- `959:5: replace compile_c_to_wasm -> Result<Vec<u8>> with Ok(vec![0])`
+- `959:5: replace compile_c_to_wasm -> Result<Vec<u8>> with Ok(vec![1])`
+- `969:5: replace compile_javascript_to_wasm -> Result<Vec<u8>> with Ok(vec![])`
+- `969:5: replace compile_javascript_to_wasm -> Result<Vec<u8>> with Ok(vec![0])`
+- `969:5: replace compile_javascript_to_wasm -> Result<Vec<u8>> with Ok(vec![1])`
+- `979:5: replace compile_go_to_wasm -> Result<Vec<u8>> with Ok(vec![])`
+- `979:5: replace compile_go_to_wasm -> Result<Vec<u8>> with Ok(vec![0])`
+- `979:5: replace compile_go_to_wasm -> Result<Vec<u8>> with Ok(vec![1])`
+
+Caught:
+- `351:9: replace WasmSandbox::load_module -> Result<ModuleId> with Ok(Default::default())`
+- `362:9: replace WasmSandbox::create_instance -> Result<InstanceId> with Ok(Default::default())`
+- `412:26: replace == with != in WasmSandbox::call_function`
+- `553:9: replace WasmSandbox::get_instance -> Option<&SandboxInstance> with None`
+- `563:9: replace WasmSandbox::remove_instance -> Option<SandboxInstance> with None`
+- `568:9: replace WasmSandbox::instance_ids -> Vec<InstanceId> with vec![]`
+- `568:9: replace WasmSandbox::instance_ids -> Vec<InstanceId> with vec![Default::default()]`
+- `651:9: replace WasmSandboxBuilder::source -> Self with Default::default()`
+- `657:9: replace WasmSandboxBuilder::timeout_duration -> Self with Default::default()`
+- `663:9: replace WasmSandboxBuilder::memory_limit -> Self with Default::default()`
+- `672:9: replace WasmSandboxBuilder::enable_file_access -> Self with Default::default()`
+- `678:9: replace WasmSandboxBuilder::enable_network -> Self with Default::default()`
+- `776:5: replace compile_source_to_wasm -> Result<Vec<u8>> with Ok(vec![])`
+- `776:5: replace compile_source_to_wasm -> Result<Vec<u8>> with Ok(vec![0])`
+- `776:5: replace compile_source_to_wasm -> Result<Vec<u8>> with Ok(vec![1])`
+- `790:9: delete match arm "wasm" in compile_source_to_wasm`
+
+Unviable (do not compile):
+- `173:5: replace run -> Result<R> with Ok(Default::default())`
+- `205:5: replace run_with_timeout -> Result<R> with Ok(Default::default())`
+- `342:9: replace WasmSandbox::with_config -> Result<Self> with Ok(Default::default())`
+- `403:9: replace WasmSandbox::call_function -> Result<R> with Ok(Default::default())`
+- `481:9: replace WasmSandbox::from_source -> Result<Self> with Ok(Default::default())`
+- `518:9: replace WasmSandbox::call -> Result<R> with Ok(Default::default())`
+- `543:9: replace WasmSandbox::runtime -> &dyn WasmRuntime with Box::leak(Box::new(Default::default()))`
+- `548:9: replace WasmSandbox::runtime_mut -> &mut dyn WasmRuntime with Box::leak(Box::new(Default::default()))`
+- `553:9: replace WasmSandbox::get_instance -> Option<&SandboxInstance> with Some(Box::leak(Box::new(Default::default())))`
+- `558:9: replace WasmSandbox::get_instance_mut -> Option<&mut SandboxInstance> with Some(Box::leak(Box::new(Default::default())))`
+- `563:9: replace WasmSandbox::remove_instance -> Option<SandboxInstance> with Some(Default::default())`
+- `576:9: replace WasmSandbox::get_instance_resource_usage -> Result<crate::monitoring::DetailedResourceUsage> with Ok(Default::default())`
+- `685:9: replace WasmSandboxBuilder::build -> Result<WasmSandbox> with Ok(Default::default())`
+
 ## Not yet run
 
 Every other file under `src/`.

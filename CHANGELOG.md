@@ -1,5 +1,9 @@
 # Changelog
 
+## [0.8.12] - 2026-12-20 (allocated by pm-assist; docs only, not breaking)
+
+- Documentation: the streaming execution guide rewritten to the real API. No library change.
+
 ## [0.8.11] - 2026-12-19 (allocated by pm-assist; docs only, not breaking)
 
 - Documentation: the plugin guide rewritten to the plugins API, with a new example. No library change.

@@ -205,3 +205,31 @@ fn reset_clears_everything() {
     assert_eq!(u.io.network_requests, 0);
     assert!(u.timeline.is_empty());
 }
+
+#[test]
+fn snapshots_are_taken_at_most_once_a_second() {
+    let mut m = monitor();
+    m.update_memory(1);
+    m.update_memory(2);
+    assert!(
+        m.get_current_usage().timeline.is_empty(),
+        "no snapshot inside the first second"
+    );
+    std::thread::sleep(Duration::from_millis(1100));
+    m.update_memory(3);
+    assert_eq!(m.get_current_usage().timeline.len(), 1);
+    m.update_cpu_time(Duration::from_millis(1));
+    assert_eq!(
+        m.get_current_usage().timeline.len(),
+        1,
+        "a second update right after does not snapshot again"
+    );
+}
+
+#[test]
+fn execution_time_utilization_grows_with_the_wall_clock() {
+    let m = monitor();
+    std::thread::sleep(Duration::from_millis(30));
+    let u = m.get_utilization(&ResourceKind::ExecutionTime, 60_000);
+    assert!(u > 0.0, "{u}");
+}

@@ -32,6 +32,27 @@ The three run 1 misses are now caught. The unviable two are the same as run 1.
 The new tests: `development_is_looser_than_minimal_in_the_documented_ways`,
 `default_capabilities_are_the_minimal_set`, `custom_capabilities_round_trip`.
 
+## Run 3: `src/monitoring.rs`, base ecf4fe4 (no test touched `ResourceMonitor`)
+
+78 mutants in 2 h: 0 caught, 76 missed, 2 unviable. Every mutant of `ResourceMonitor` survived, because
+no test in the crate called it. Unviable (does not compile): `get_detailed_usage` and `get_current_usage` -> `Default::default()` (`DetailedResourceUsage` has no `Default`).
+
+## Run 4: `src/monitoring.rs`, with `tests/monitoring_test.rs` (10 tests)
+
+78 mutants in 2 h: 70 caught, 5 missed, 3 unviable.
+
+Missed:
+- `src/monitoring.rs:98:26` `>` -> `>=` in `update_memory`: equivalent. When `current_bytes == peak_bytes` the assignment changes nothing.
+- `src/monitoring.rs:152:9` `take_snapshot_if_needed` -> `()`
+- `src/monitoring.rs:153:51` `>=` -> `<` in `take_snapshot_if_needed`
+- `src/monitoring.rs:228:25` `>` -> `>=` in `check_resource_limit` (the `ExecutionTime` arm: equality of a wall-clock millisecond count with the limit cannot be arranged deterministically; left uncaught on purpose)
+- `src/monitoring.rs:272:13` delete the `ExecutionTime` arm in `get_utilization`
+
+Unviable: `update_memory` `>` -> `==`; `get_detailed_usage` and `get_current_usage` -> `Default::default()`.
+
+Two more tests were added for the 152, 153 and 272 misses
+(`snapshots_are_taken_at_most_once_a_second`, `execution_time_utilization_grows_with_the_wall_clock`); see run 5.
+
 ## Not yet run
 
 Every other file under `src/`.

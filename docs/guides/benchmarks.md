@@ -44,5 +44,5 @@ is what noise at this scale looks like. Do not read a throughput figure out of t
 ## What is not measured
 
 There is no benchmark of warm-instance calls, of guest memory use, of security levels, or of the Wasmer
-backend. `benches/startup_fixed.rs` is not registered in `Cargo.toml`, so `cargo bench` does not run it. If you
+backend. `benches/startup_fixed.rs` has no `[[bench]]` entry in `Cargo.toml`; Cargo still discovers it as a third bench target (`cargo metadata` lists `communication`, `startup` and `startup_fixed`), with the default test harness, and it was not run for this guide. If you
 need those numbers, add a Criterion benchmark of your own that creates the instance once, outside `b.iter`.

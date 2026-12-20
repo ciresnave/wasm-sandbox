@@ -1,0 +1,37 @@
+# Mutation testing record
+
+Tool: cargo-mutants 27.1.0. One section per run. Each run uses `--jobs 1`, its own
+`CARGO_TARGET_DIR`, and the build-slot queue:
+
+```
+CARGO_TARGET_DIR=target-mut python C:/Projects/tools/build-slot.py -- cargo mutants -f <file> --jobs 1 --no-shuffle
+```
+
+## Run 1: `src/security/mod.rs`, base c57b1cb (before the capability tests)
+
+11 mutants: 6 caught, 3 missed, 2 unviable.
+
+Caught:
+- `PortRange::contains` -> `true`, -> `false`, `&&` -> `||`, `>=` -> `<`, `<=` -> `>` (line 54)
+- `Capabilities::minimal` -> `Default::default()` (line 241)
+
+Missed:
+- `Capabilities::development` -> `Default::default()` (line 254)
+- `Capabilities::add_custom` -> `()` (line 279)
+- `Capabilities::get_custom` -> `None` (line 284)
+
+Unviable (does not compile):
+- `PortRange::single` -> `Default::default()` (line 46)
+- `Capabilities::get_custom` -> `Some(Box::leak(Box::new(Default::default())))` (line 284)
+
+## Run 2: `src/security/mod.rs`, with `tests/capabilities_presets_test.rs`
+
+Baseline 326 s build + 57 s test. 11 mutants in 17 min: 9 caught, 0 missed, 2 unviable.
+The three run 1 misses are now caught. The unviable two are the same as run 1.
+
+The new tests: `development_is_looser_than_minimal_in_the_documented_ways`,
+`default_capabilities_are_the_minimal_set`, `custom_capabilities_round_trip`.
+
+## Not yet run
+
+Every other file under `src/`.

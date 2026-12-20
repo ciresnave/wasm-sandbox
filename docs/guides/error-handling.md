@@ -9,7 +9,7 @@ the crate; retry, reporting and alerting belong in your host application.
 ## The error type
 
 Every fallible call returns `wasm_sandbox::Result<T>`, which is `std::result::Result<T, SandboxError>`.
-`wasm_sandbox::Error` is an alias of `SandboxError`. It is a `thiserror` enum, so `Display` gives a readable
+`wasm_sandbox::Error` is an alias of `SandboxError`; both names are exported. It is a `thiserror` enum, so `Display` gives a readable
 message and `std::error::Error` is implemented.
 
 | Group | Variants |
@@ -21,9 +21,21 @@ message and `std::error::Error` is implemented.
 | I/O and data | `Filesystem`, `Network`, `Communication`, `Serialization`, `IoError`, `Io`, `Json`, `MessagePack`, `MessagePackDecode` |
 | Other | `Generic`, `Other` (wraps `anyhow::Error`) |
 
-Several variants carry an `instance_id` and an optional `suggestion` you can show to the user.
+Which of `Module`, `ModuleLoad` and `Compilation` a given failure uses is not documented; bad bytes passed to
+`load_module` gave `Module` here, so match all three together as the example does. Several variants carry an `instance_id` and an optional `suggestion` you can show to the user.
 
-## Matching on it
+## Producing and matching an error
+
+`WasmSandbox::new()`, `load_module` and `create_instance` are synchronous; `call_function` is `async`.
+
+```rust
+use wasm_sandbox::{Error, WasmSandbox};
+
+let mut sandbox = WasmSandbox::new()?;
+let err = sandbox.load_module(b"not wasm").unwrap_err(); // an Error::Module on this version
+```
+
+Then match on it:
 
 ```rust
 use wasm_sandbox::Error;
@@ -40,8 +52,9 @@ fn classify(e: &Error) -> &'static str {
 }
 ```
 
-The complete, compiled program is [`examples/error_handling.rs`](../../examples/error_handling.rs); run it with
-`cargo run --example error_handling`. On this version it prints:
+The complete, compiled program is [`examples/error_handling.rs`](https://github.com/ciresnave/wasm-sandbox/blob/main/examples/error_handling.rs)
+(in a checkout, run `cargo run --example error_handling`). On this version it prints the lines below. The message of the first one is longer in reality: the compiler's
+message spans several lines, with a source snippet, so printing it with `{}` gives more than one line.
 
 ```text
 load garbage -> Module error: load failed - Failed to compile module: expected `(` ... [bad module: fix the wasm file, do not retry]

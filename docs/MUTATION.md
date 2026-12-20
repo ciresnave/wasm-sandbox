@@ -51,7 +51,19 @@ Missed:
 Unviable: `update_memory` `>` -> `==`; `get_detailed_usage` and `get_current_usage` -> `Default::default()`.
 
 Two more tests were added for the 152, 153 and 272 misses
-(`snapshots_are_taken_at_most_once_a_second`, `execution_time_utilization_grows_with_the_wall_clock`); see run 5.
+(`snapshots_are_taken_at_most_once_a_second`, `execution_time_utilization_grows_with_the_wall_clock`); run 5 shows them caught.
+
+## Run 5: `src/monitoring.rs`, with `tests/monitoring_test.rs` (12 tests)
+
+78 mutants in 2 h: 74 caught, 2 missed, 2 unviable.
+
+Missed (both explained under run 4, and kept on purpose):
+- `src/monitoring.rs:98:26` `>` -> `>=` in `update_memory` (equivalent)
+- `src/monitoring.rs:228:25` `>` -> `>=` in `check_resource_limit`, `ExecutionTime` arm (wall clock)
+
+Unviable: `get_detailed_usage` and `get_current_usage` -> `Default::default()`.
+
+Caught since run 4: `take_snapshot_if_needed` -> `()` (:152), `>=` -> `<` (:153) and the deleted `ExecutionTime` arm in `get_utilization` (:272), by the two new tests `snapshots_are_taken_at_most_once_a_second` and `execution_time_utilization_grows_with_the_wall_clock`. Also `update_memory` `>` -> `==` (:98): run 4 listed it unviable and run 5 lists it caught; I did not find out why the classification changed.
 
 ## Not yet run
 

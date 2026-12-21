@@ -48,3 +48,39 @@ fn get_instance_mut_finds_only_existing_instances() {
     sandbox.remove_instance(id);
     assert!(sandbox.get_instance_mut(id).is_none());
 }
+
+/// The generic call path currently echoes `Function <name> called with params: ...`. A result that does not
+/// deserialise and mentions "error" or "Error" is reported as a failed call; anything else that carries
+/// `"success": true` is reported as a function that is not implemented.
+async fn call_reason(function: &str) -> String {
+    let (sandbox, id) = sandbox_with_instance();
+    let result: wasm_sandbox::Result<i32> = sandbox.call_function(id, function, ()).await;
+    match result {
+        Err(Error::FunctionCall {
+            function_name,
+            reason,
+        }) => {
+            assert_eq!(function_name, function);
+            reason
+        }
+        other => panic!("{function}: expected FunctionCall, got {other:?}"),
+    }
+}
+
+#[tokio::test]
+async fn a_result_mentioning_lowercase_error_is_a_failed_call() {
+    let reason = call_reason("make_error_now").await;
+    assert!(reason.starts_with("Function call failed:"), "{reason}");
+}
+
+#[tokio::test]
+async fn a_result_mentioning_capital_error_is_a_failed_call() {
+    let reason = call_reason("makeErrorNow").await;
+    assert!(reason.starts_with("Function call failed:"), "{reason}");
+}
+
+#[tokio::test]
+async fn an_unknown_function_is_not_implemented() {
+    let reason = call_reason("nothing_special").await;
+    assert_eq!(reason, "Function not found or not properly implemented");
+}

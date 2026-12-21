@@ -835,15 +835,7 @@ edition = "2021"
 crate-type = ["cdylib"]
 
 [dependencies]
-wasm-bindgen = "0.2"
 serde = { version = "1.0", features = ["derive"] }
-serde-wasm-bindgen = "0.6"
-
-[dependencies.web-sys]
-version = "0.3"
-features = [
-  "console",
-]
 "#;
 
     std::fs::write(temp_dir.join("Cargo.toml"), cargo_toml).map_err(|e| {
@@ -870,29 +862,15 @@ features = [
             reason: e.to_string(),
         })?;
 
+    // The module is run by the sandbox itself, with no JavaScript glue, so it must not need wasm-bindgen
+    // imports: a plain C-ABI export instead.
     let wrapped_source = format!(
         r#"
-use wasm_bindgen::prelude::*;
-
-// Import the `console.log` function from the Web API
-#[wasm_bindgen]
-extern "C" {{
-    #[wasm_bindgen(js_namespace = console)]
-    fn log(s: &str);
-}}
-
-// A macro to provide `println!(..)`-style syntax for `console.log` logging
-macro_rules! console_log {{
-    ( $( $t:tt )* ) => {{
-        log(&format!( $( $t )* ))
-    }}
-}}
-
 {source_content}
 
 // Auto-export common function patterns
-#[wasm_bindgen]
-pub fn add(a: i32, b: i32) -> i32 {{
+#[unsafe(no_mangle)]
+pub extern "C" fn add(a: i32, b: i32) -> i32 {{
     a + b
 }}
 "#

@@ -3,6 +3,7 @@
 //! These tests need `cargo` and the `wasm32-unknown-unknown` target, and the first build downloads
 //! `wasm-bindgen` and friends from crates.io. When the target is absent they skip with a reason on stderr
 //! (they are not `#[ignore]`d, so a machine that has the target always runs them).
+//! Any other failure, including a failing nested build, fails the test..
 
 use std::process::Command;
 use wasm_sandbox::{Error, WasmSandbox};
@@ -66,13 +67,6 @@ async fn a_rust_file_compiles_loads_and_runs_its_export() {
     let path = write_source("good.rs", "pub fn unused_helper() -> i32 { 1 }\n");
     let sandbox = match WasmSandbox::from_source(path.to_str().unwrap()).await {
         Ok(s) => s,
-        // Windows with a rustc wrapper (sccache): the temp crate path is too long for the command line.
-        Err(Error::Module { reason, .. }) if reason.contains("os error 206") => {
-            eprintln!(
-                "SKIPPED a_rust_file_compiles_loads_and_runs_its_export: nested cargo build hit os error 206 (path too long under a rustc wrapper)"
-            );
-            return;
-        }
         Err(e) => panic!("a valid Rust file should compile and load: {e:?}"),
     };
     let sum: i32 = sandbox.call("add", &(40, 2)).await.unwrap();

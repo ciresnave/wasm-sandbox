@@ -890,6 +890,8 @@ pub extern "C" fn add(a: i32, b: i32) -> i32 {{
         .arg("--target")
         .arg("wasm32-unknown-unknown")
         .arg("--release")
+        // Build into the temporary crate, whatever CARGO_TARGET_DIR or `build.target-dir` say.
+        .env("CARGO_TARGET_DIR", temp_dir.join("target"))
         .current_dir(&temp_dir)
         .output()
         .map_err(|e| SandboxError::Module {

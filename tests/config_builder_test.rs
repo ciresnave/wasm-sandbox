@@ -221,3 +221,35 @@ fn sandbox_config_builder_keeps_the_instance_config_it_is_given() {
     let plain = SandboxConfigBuilder::new().build().unwrap();
     assert_ne!(plain.default_instance_config.startup_timeout_ms, 777);
 }
+
+#[test]
+fn chained_setters_keep_what_earlier_calls_set() {
+    // A setter that returned a fresh builder would drop the timeout set before it.
+    let after_deny = InstanceConfigBuilder::new()
+        .timeout(777u64)
+        .network_deny_all()
+        .build()
+        .unwrap();
+    assert_eq!(after_deny.startup_timeout_ms, 777);
+
+    let after_cap = InstanceConfigBuilder::new()
+        .timeout(888u64)
+        .network_max_connections(3)
+        .build()
+        .unwrap();
+    assert_eq!(after_cap.startup_timeout_ms, 888);
+}
+
+#[test]
+fn lifting_filesystem_deny_with_no_paths_grants_nothing() {
+    // `filesystem_read(&[])` lifts the default deny without naming a path: the capability stays empty.
+    let cfg = InstanceConfigBuilder::new()
+        .filesystem_read(&[] as &[&str])
+        .build()
+        .unwrap();
+    assert!(cfg.capabilities.filesystem.readable_dirs.is_empty());
+    assert!(cfg.capabilities.filesystem.writable_dirs.is_empty());
+    assert!(!cfg.capabilities.filesystem.allow_create);
+    assert!(!cfg.capabilities.filesystem.allow_delete);
+    assert_eq!(cfg.capabilities.filesystem.max_file_size, None);
+}

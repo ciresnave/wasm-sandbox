@@ -217,6 +217,36 @@ Missed, all explained under run 9:
 
 Newly caught: `execute` -> `Ok(String::new())` and `Ok("xyzzy".into())`, and `build()` `/` -> `%` and `/` -> `*`.
 
+## Run 11: `src/config.rs`, with `tests/config_builder_test.rs` (10 tests)
+
+67 mutants in 2 h: 61 caught, 5 missed, 1 unviable.
+
+Missed:
+- `166:9: replace InstanceConfigBuilder::network_deny_all -> Self with Default::default()`
+- `195:9: replace InstanceConfigBuilder::network_max_connections -> Self with Default::default()`
+- `301:13: replace && with || in InstanceConfigBuilder::convert_capabilities`
+- `379:9: replace <impl InstanceConfigExt for InstanceConfig>::builder -> InstanceConfigBuilder with Default::default()`
+- `443:9: replace <impl SandboxConfigExt for SandboxConfig>::builder -> SandboxConfigBuilder with Default::default()`
+
+The two `Default::default()` setters (`:166`, `:195`) were missed because no test chained a setter after another; run 13 shows them caught once a chain test exists. `:301` (`&&` -> `||` in `convert_capabilities`) and `:379`, `:443` (`builder()` -> `Default::default()`) are argued equivalent, **reasoned, not proven**: with empty paths `FilesystemCapability::default()` equals what `Capabilities::minimal()` already holds, and the `Default` impls call `new()`. `lifting_filesystem_deny_with_no_paths_grants_nothing` records the empty-paths outcome.
+
+## Run 12: `compile_rust_to_wasm` only (`-f src/lib.rs -F compile_rust_to_wasm`), without `WASM_SANDBOX_SKIP_RUST_COMPILE`
+
+5 mutants: 5 caught.
+- `808:5: replace compile_rust_to_wasm -> Result<Vec<u8>> with Ok(vec![])`
+- `808:5: replace compile_rust_to_wasm -> Result<Vec<u8>> with Ok(vec![0])`
+- `808:5: replace compile_rust_to_wasm -> Result<Vec<u8>> with Ok(vec![1])`
+- `812:8: delete ! in compile_rust_to_wasm`
+- `903:8: delete ! in compile_rust_to_wasm`
+
+The unmutated baseline of an earlier attempt failed, which exposed that the nested `cargo build` inherited `CARGO_TARGET_DIR`; `tests/rust_compile_target_dir_test.rs` covers that.
+
+## Run 13: `network_deny_all` and `network_max_connections` only (`-f src/config.rs`), with `chained_setters_keep_what_earlier_calls_set`
+
+2 mutants: 2 caught.
+- `166:9: replace InstanceConfigBuilder::network_deny_all -> Self with Default::default()`
+- `195:9: replace InstanceConfigBuilder::network_max_connections -> Self with Default::default()`
+
 ## Not yet run
 
 Every other file under `src/`.

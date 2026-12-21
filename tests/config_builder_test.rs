@@ -3,8 +3,8 @@
 use std::time::Duration;
 use wasm_sandbox::security::{EnvironmentCapability, NetworkCapability, ProcessCapability};
 use wasm_sandbox::{
-    Error, InstanceConfig, InstanceConfigBuilder, InstanceConfigExt, MemoryUnit, SandboxConfig,
-    SandboxConfigBuilder, SandboxConfigExt, TimeUnit,
+    Error, InstanceConfig, InstanceConfigBuilder, MemoryUnit, SandboxConfig, SandboxConfigBuilder,
+    SandboxConfigExt, TimeUnit,
 };
 
 #[test]
@@ -70,7 +70,7 @@ fn a_missing_read_path_is_rejected_and_an_existing_one_is_granted() {
     }
     let here = std::env::current_dir().unwrap();
     let cfg = InstanceConfigBuilder::new()
-        .filesystem_read(&[here.clone()])
+        .filesystem_read(std::slice::from_ref(&here))
         .build()
         .unwrap();
     assert_eq!(cfg.capabilities.filesystem.readable_dirs, vec![here]);
@@ -98,7 +98,7 @@ fn a_write_path_needs_an_existing_parent_and_allows_create_and_delete() {
     }
     let target = std::env::temp_dir().join("wasm-sandbox-config-test-out");
     let cfg = InstanceConfigBuilder::new()
-        .filesystem_write(&[target.clone()])
+        .filesystem_write(std::slice::from_ref(&target))
         .build()
         .unwrap();
     assert_eq!(cfg.capabilities.filesystem.writable_dirs, vec![target]);

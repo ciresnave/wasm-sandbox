@@ -206,6 +206,17 @@ Missed, with the reason or the test that now covers it:
 Newly caught compared with run 7: `call_function` `||` -> `&&`, the `rs`, `py`, `c`/`cpp`/`cc`, `js`/`ts` and `go`
 arms of `compile_source_to_wasm`, and the stubs and Rust function `compile_*_to_wasm` returning `Ok(vec![..])`.
 
+## Run 10: `src/lib.rs`, with `tests/sandbox_api_test.rs` (10 tests) and `WASM_SANDBOX_SKIP_RUST_COMPILE=1`
+
+63 mutants in 58 min: 47 caught, 3 missed, 13 unviable (run 9: 43 / 7 / 13).
+
+Missed, all explained under run 9:
+- `src/lib.rs:288:9` `InstanceConfig::builder` -> `Default::default()` (equivalent)
+- `src/lib.rs:505:9` `WasmSandbox::builder` -> `Default::default()` (equivalent)
+- `src/lib.rs:901:8` delete `!` in `compile_rust_to_wasm` (killed by the syntax-error test, which the variable skips here)
+
+Newly caught: `execute` -> `Ok(String::new())` and `Ok("xyzzy".into())`, and `build()` `/` -> `%` and `/` -> `*`.
+
 ## Not yet run
 
 Every other file under `src/`.

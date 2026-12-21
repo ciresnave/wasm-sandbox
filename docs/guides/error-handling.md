@@ -31,7 +31,8 @@ Which of `Module`, `ModuleLoad` and `Compilation` a given failure uses is not do
 ```rust
 use wasm_sandbox::{Error, WasmSandbox};
 
-let mut sandbox = WasmSandbox::new()?;
+// inside a function that returns wasm_sandbox::Result<()>
+let sandbox = WasmSandbox::new()?;
 let err = sandbox.load_module(b"not wasm").unwrap_err(); // an Error::Module on this version
 ```
 
@@ -42,7 +43,9 @@ use wasm_sandbox::Error;
 
 fn classify(e: &Error) -> &'static str {
     match e {
-        Error::Module { .. } | Error::ModuleLoad { .. } | Error::Compilation { .. } => "bad module: do not retry",
+        Error::Module { .. } | Error::ModuleLoad { .. } | Error::Compilation { .. } => {
+            "bad module: fix the wasm file, do not retry"
+        }
         Error::FunctionCall { .. } | Error::WasmRuntime { .. } => "the guest failed: report it",
         Error::NotFound { .. } => "unknown id: the instance or module is gone",
         Error::Timeout { .. } | Error::ResourceExhausted { .. } => "over a limit: back off",
@@ -53,7 +56,7 @@ fn classify(e: &Error) -> &'static str {
 ```
 
 The complete, compiled program is [`examples/error_handling.rs`](https://github.com/ciresnave/wasm-sandbox/blob/main/examples/error_handling.rs)
-(in a checkout, run `cargo run --example error_handling`). On this version it prints the lines below. The message of the first one is longer in reality: the compiler's
+(in a checkout, run `cargo run --example error_handling`). On this version it prints the lines below (the strings come from that program's own `classify`, which the snippet above repeats). The message of the first one is longer in reality: the compiler's
 message spans several lines, with a source snippet, so printing it with `{}` gives more than one line.
 
 ```text

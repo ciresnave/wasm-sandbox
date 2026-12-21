@@ -5009,6 +5009,7 @@ dependencies = [
  "wasmer-wasix",
  "wasmtime",
  "wasmtime-wasi",
+ "wat",
 ]
 
 [[package]]

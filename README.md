@@ -39,7 +39,7 @@ let sandbox = WasmSandbox::builder()
 
 ### What a source file must contain
 
-A `.rs` source is built with `cargo build --target wasm32-unknown-unknown --release` as a `cdylib`, so install the target once (`rustup target add wasm32-unknown-unknown`) and export each function with `#[unsafe(no_mangle)] pub extern "C" fn`, for example `pub extern "C" fn add(a: i32, b: i32) -> i32`. `sandbox.call(name, &args)` and `wasm_sandbox::run` run exported functions named `add` that take two `i32` and return an `i32`; any other name returns `Error::FunctionCall` ("Function not found or not properly implemented"). Add `tokio` (with the `macros` and `rt-multi-thread` features) to your `Cargo.toml` to use `#[tokio::main]`. The error variants are listed in the [Error Handling Guide](docs/guides/error-handling.md).
+A `.rs` source is built with `cargo build --target wasm32-unknown-unknown --release` as a `cdylib`, so install the target once (`rustup target add wasm32-unknown-unknown`) and export each function with `#[unsafe(no_mangle)] pub extern "C" fn`, for example `pub extern "C" fn add(a: i32, b: i32) -> i32`. `sandbox.call(name, &args)`, `call_function` and `wasm_sandbox::run` run an exported function by name. Its parameters and results are `i32`, `i64`, `f32` or `f64`; pass the arguments as a tuple (`&(5, 3)`) or `()` for none, and a function with several results returns a tuple. A missing export is `Error::NotFound`, a wrong argument count or type is `Error::InvalidInput`, and a trap is `Error::WasmRuntime`. Add `tokio` (with the `macros` and `rt-multi-thread` features) to your `Cargo.toml` to use `#[tokio::main]`. The error variants are listed in the [Error Handling Guide](docs/guides/error-handling.md).
 
 ## Quick Links
 

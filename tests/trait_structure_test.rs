@@ -2,7 +2,7 @@
 
 use std::sync::Arc;
 
-use wasm_sandbox::error::Result;
+use wasm_sandbox::error::{Error, Result};
 use wasm_sandbox::runtime::{
     RuntimeConfig, WasmFunctionCaller, WasmFunctionCallerAsync, WasmFunctionCallerExt,
     WasmInstance, WasmModule, create_runtime,
@@ -103,14 +103,19 @@ fn test_function_caller_trait_object() {
         // Test that we can use function caller as trait object
         let caller: Box<dyn WasmFunctionCaller> = function_caller;
 
-        // Test JSON function call
+        // A JSON call of an export the module does not have is a typed error, not an echo.
         let result = caller.call_function_json("test_function", r#"{"arg": 42}"#);
-        assert!(result.is_ok());
+        assert!(
+            matches!(result, Err(Error::NotFound { ref identifier, .. }) if identifier == "test_function"),
+            "{result:?}"
+        );
 
-        // Test MessagePack function call
-        let msgpack_params = b"test data";
-        let result = caller.call_function_msgpack("test_function", msgpack_params);
-        assert!(result.is_ok());
+        // MessagePack calls are not implemented and say so.
+        let result = caller.call_function_msgpack("test_function", b"test data");
+        assert!(
+            matches!(result, Err(Error::UnsupportedOperation { .. })),
+            "{result:?}"
+        );
     }
 }
 
@@ -268,10 +273,9 @@ fn test_error_handling_through_trait_objects() {
         {
             let function_caller = instance.function_caller();
 
-            // Test error handling in function calls
+            // A call of a missing export is a NotFound error
             let result = function_caller.call_function_json("nonexistent_function", "{}");
-            // Result should be ok but may return error information in the JSON
-            assert!(result.is_ok());
+            assert!(matches!(result, Err(Error::NotFound { .. })), "{result:?}");
         }
     }
 }

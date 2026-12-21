@@ -4,7 +4,7 @@ use std::collections::HashMap;
 use std::sync::{Arc, Mutex};
 
 use dashmap::DashMap;
-use wasmtime::{Config, Engine, Instance, Linker, Memory, Module, Store, Val};
+use wasmtime::{Config, Engine, Instance, Linker, Memory, Module, Store, Val, ValType};
 use wasmtime_wasi::{
     FsPerms, WasiCtxBuilder,
     p1::{WasiP1Ctx, add_to_linker_sync},
@@ -109,7 +109,7 @@ pub struct WasmtimeStoreData {
 /// Wasmtime instance implementation
 pub struct WasmtimeInstance {
     /// Store for the instance (with interior mutability)
-    store: Mutex<Store<WasmtimeStoreData>>,
+    store: Arc<Mutex<Store<WasmtimeStoreData>>>,
 
     /// Instance
     instance: Instance,
@@ -137,7 +137,7 @@ impl WasmtimeInstance {
         store.data_mut().state = WasmInstanceState::Running;
 
         Ok(Self {
-            store: Mutex::new(store),
+            store: Arc::new(Mutex::new(store)),
             instance,
             module_id,
         })
@@ -150,6 +150,9 @@ impl WasmtimeInstance {
 }
 
 /// Function caller implementation for Wasmtime
+///
+/// This value is not attached to an instance, so every call returns [`Error::UnsupportedOperation`].
+/// [`WasmInstance::function_caller`] returns a caller attached to its instance.
 pub struct WasmtimeFunctionCaller;
 
 impl Default for WasmtimeFunctionCaller {
@@ -165,22 +168,176 @@ impl WasmtimeFunctionCaller {
 }
 
 impl WasmFunctionCaller for WasmtimeFunctionCaller {
-    fn call_function_json(&self, function_name: &str, params_json: &str) -> Result<String> {
-        // For now, implement a simple echo function
-        // In a real implementation, this would call the actual WASM function
-        // and handle serialization/deserialization properly
-        Ok(format!(
-            r#"{{"result": "Function {} called with params: {}", "success": true}}"#,
-            function_name, params_json
-        ))
+    fn call_function_json(&self, function_name: &str, _params_json: &str) -> Result<String> {
+        Err(Error::UnsupportedOperation {
+            message: format!(
+                "this function caller is not attached to an instance (function '{function_name}'); use WasmInstance::function_caller"
+            ),
+        })
     }
 
-    fn call_function_msgpack(&self, function_name: &str, params_msgpack: &[u8]) -> Result<Vec<u8>> {
-        // Convert to JSON for now
-        let params_json = String::from_utf8_lossy(params_msgpack);
-        let result_json =
-            WasmFunctionCaller::call_function_json(self, function_name, &params_json)?;
-        Ok(result_json.into_bytes())
+    fn call_function_msgpack(
+        &self,
+        function_name: &str,
+        _params_msgpack: &[u8],
+    ) -> Result<Vec<u8>> {
+        Err(Error::UnsupportedOperation {
+            message: format!(
+                "MessagePack calls are not implemented (function '{function_name}'); use call_function_json"
+            ),
+        })
+    }
+
+    fn as_any(&self) -> &dyn std::any::Any {
+        self
+    }
+}
+
+/// The caller of one Wasmtime instance: runs its exports by name with typed JSON arguments.
+struct AttachedCaller {
+    store: Arc<Mutex<Store<WasmtimeStoreData>>>,
+    instance: Instance,
+}
+
+impl AttachedCaller {
+    fn call_json_blocking(&self, function_name: &str, params_json: &str) -> Result<String> {
+        let (store, instance) = (&self.store, &self.instance);
+        let invalid = |field: String, reason: String| Error::InvalidInput {
+            field,
+            reason,
+            suggestion: None,
+        };
+
+        let parsed: serde_json::Value = serde_json::from_str(params_json)
+            .map_err(|e| invalid("params".to_string(), format!("not valid JSON: {e}")))?;
+        let args: Vec<serde_json::Value> = match parsed {
+            serde_json::Value::Null => Vec::new(),
+            serde_json::Value::Array(items) => items,
+            single => vec![single],
+        };
+
+        let mut store_guard = store.lock().unwrap();
+        let func = instance
+            .get_func(&mut *store_guard, function_name)
+            .ok_or_else(|| Error::NotFound {
+                resource_type: "export".to_string(),
+                identifier: function_name.to_string(),
+            })?;
+        let ty = func.ty(&*store_guard);
+        let param_types: Vec<ValType> = ty.params().collect();
+        if param_types.len() != args.len() {
+            return Err(invalid(
+                "params".to_string(),
+                format!(
+                    "function '{function_name}' takes {} argument(s), got {}",
+                    param_types.len(),
+                    args.len()
+                ),
+            ));
+        }
+
+        let unsupported = |what: String| Error::Unsupported {
+            operation: what,
+            context: "calling an export by name".to_string(),
+            suggestion: Some("use i32, i64, f32 or f64 parameters and results".to_string()),
+        };
+
+        let mut vals = Vec::with_capacity(args.len());
+        for (i, (value, pty)) in args.iter().zip(&param_types).enumerate() {
+            let field = format!("params[{i}]");
+            let val = match pty {
+                ValType::I32 => value
+                    .as_i64()
+                    .and_then(|n| i32::try_from(n).ok())
+                    .map(Val::I32)
+                    .ok_or_else(|| invalid(field, format!("{value} is not an i32")))?,
+                ValType::I64 => value
+                    .as_i64()
+                    .map(Val::I64)
+                    .ok_or_else(|| invalid(field, format!("{value} is not an i64")))?,
+                ValType::F32 => value
+                    .as_f64()
+                    .map(|n| Val::F32((n as f32).to_bits()))
+                    .ok_or_else(|| invalid(field, format!("{value} is not an f32")))?,
+                ValType::F64 => value
+                    .as_f64()
+                    .map(|n| Val::F64(n.to_bits()))
+                    .ok_or_else(|| invalid(field, format!("{value} is not an f64")))?,
+                other => {
+                    return Err(unsupported(format!(
+                        "parameter type {other} of '{function_name}'"
+                    )));
+                }
+            };
+            vals.push(val);
+        }
+
+        let mut results = Vec::new();
+        for rty in ty.results() {
+            results.push(match rty {
+                ValType::I32 => Val::I32(0),
+                ValType::I64 => Val::I64(0),
+                ValType::F32 => Val::F32(0),
+                ValType::F64 => Val::F64(0),
+                other => {
+                    return Err(unsupported(format!(
+                        "result type {other} of '{function_name}'"
+                    )));
+                }
+            });
+        }
+
+        func.call(&mut *store_guard, &vals, &mut results)
+            .map_err(|e| Error::WasmRuntime {
+                function: function_name.to_string(),
+                instance_id: None,
+                message: format!("{e:#}"),
+            })?;
+
+        let not_finite = || Error::Serialization {
+            format: "json".to_string(),
+            operation: "serialize".to_string(),
+            reason: format!("'{function_name}' returned a NaN or infinite number"),
+        };
+        let mut out = Vec::with_capacity(results.len());
+        for val in &results {
+            out.push(match val {
+                Val::I32(n) => serde_json::Value::from(*n),
+                Val::I64(n) => serde_json::Value::from(*n),
+                Val::F32(bits) => serde_json::Number::from_f64(f64::from(f32::from_bits(*bits)))
+                    .map(serde_json::Value::Number)
+                    .ok_or_else(not_finite)?,
+                Val::F64(bits) => serde_json::Number::from_f64(f64::from_bits(*bits))
+                    .map(serde_json::Value::Number)
+                    .ok_or_else(not_finite)?,
+                _ => return Err(unsupported(format!("result of '{function_name}'"))),
+            });
+        }
+        let json = match out.len() {
+            0 => serde_json::Value::Null,
+            1 => out.remove(0),
+            _ => serde_json::Value::Array(out),
+        };
+        Ok(json.to_string())
+    }
+}
+
+impl WasmFunctionCaller for AttachedCaller {
+    fn call_function_json(&self, function_name: &str, params_json: &str) -> Result<String> {
+        // A guest that uses WASI would otherwise panic when called from a Tokio worker thread.
+        off_runtime(|| self.call_json_blocking(function_name, params_json))
+    }
+
+    fn call_function_msgpack(
+        &self,
+        function_name: &str,
+        _params_msgpack: &[u8],
+    ) -> Result<Vec<u8>> {
+        Err(Error::UnsupportedOperation {
+            message: format!(
+                "MessagePack calls are not implemented (function '{function_name}'); use call_function_json"
+            ),
+        })
     }
 
     fn as_any(&self) -> &dyn std::any::Any {
@@ -255,8 +412,10 @@ impl WasmInstance for WasmtimeInstance {
     }
 
     fn function_caller(&self) -> Box<dyn WasmFunctionCaller> {
-        // Return a simple function caller for now
-        Box::new(WasmtimeFunctionCaller::new()) as Box<dyn WasmFunctionCaller>
+        Box::new(AttachedCaller {
+            store: Arc::clone(&self.store),
+            instance: self.instance,
+        }) as Box<dyn WasmFunctionCaller>
     }
 
     fn call_simple_function(&self, function_name: &str, params: &[i32]) -> Result<i32> {

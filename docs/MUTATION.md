@@ -239,7 +239,7 @@ The two `Default::default()` setters (`:166`, `:195`) were missed because no tes
 - `812:8: delete ! in compile_rust_to_wasm`
 - `903:8: delete ! in compile_rust_to_wasm`
 
-The unmutated baseline of an earlier attempt failed, which exposed that the nested `cargo build` inherited `CARGO_TARGET_DIR`; `tests/rust_compile_target_dir_test.rs` covers that.
+This settles the `:901`/`:917` `delete !` mutants of runs 9 and 10 (the cargo exit-status check, here `:903`): caught. The unmutated baseline of an earlier attempt failed, which exposed that the nested `cargo build` inherited `CARGO_TARGET_DIR`; `tests/rust_compile_target_dir_test.rs` covers that.
 
 ## Run 13: `network_deny_all` and `network_max_connections` only (`-f src/config.rs`), with `chained_setters_keep_what_earlier_calls_set`
 

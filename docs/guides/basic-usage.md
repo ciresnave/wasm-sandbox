@@ -81,6 +81,8 @@ async fn main() -> Result<()> {
 
 ### Builder Pattern Configuration
 
+> **Does not compile as written:** this example imports names that do not exist in the crate: `SecurityPolicy` -> `Capabilities`. Treat it as a sketch; see [Security Configuration](security-config.md) and the [API reference](https://docs.rs/wasm-sandbox) for the real API.
+
 ```rust
 use wasm_sandbox::{WasmSandbox, SecurityPolicy, Capability};
 use std::time::Duration;
@@ -196,6 +198,8 @@ Example `sandbox_config.json`:
 
 ### Basic Error Handling
 
+> **Does not compile as written:** this example imports names that do not exist in the crate: `WasmError` -> `Error`. Treat it as a sketch; see [Security Configuration](security-config.md) and the [API reference](https://docs.rs/wasm-sandbox) for the real API.
+
 ```rust
 use wasm_sandbox::{WasmError, ErrorKind};
 
@@ -279,6 +283,8 @@ impl RetryableSandbox {
 ## Data Serialization
 
 ### Multiple Serialization Formats
+
+> **Does not compile as written:** this example imports names that do not exist in the crate: `SerializationFormat` (no equivalent; planned or illustrative). Treat it as a sketch; see [Security Configuration](security-config.md) and the [API reference](https://docs.rs/wasm-sandbox) for the real API.
 
 ```rust
 use wasm_sandbox::{WasmSandbox, SerializationFormat};

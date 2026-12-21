@@ -16,6 +16,8 @@ A production wasm-sandbox deployment typically consists of:
 
 ## Quick Production Setup
 
+> **Does not compile as written:** this example imports names that do not exist in the crate: `ProductionConfig` (no equivalent; planned or illustrative). Treat it as a sketch; see [Security Configuration](security-config.md) and the [API reference](https://docs.rs/wasm-sandbox) for the real API.
+
 ```rust
 use wasm_sandbox::{WasmSandbox, ProductionConfig};
 use tracing::{info, error};

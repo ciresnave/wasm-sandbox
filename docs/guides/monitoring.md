@@ -16,6 +16,8 @@ Effective monitoring for wasm-sandbox provides:
 
 ## Quick Start - Basic Monitoring
 
+> **Does not compile as written:** this example imports names that do not exist in the crate: `MetricsCollector` -> `ResourceMonitor`; `MonitoringConfig` (no equivalent; planned or illustrative). Treat it as a sketch; see [Security Configuration](security-config.md) and the [API reference](https://docs.rs/wasm-sandbox) for the real API.
+
 ```rust
 use wasm_sandbox::{WasmSandbox, MonitoringConfig, MetricsCollector};
 use prometheus::{Registry, Counter, Histogram, Gauge};

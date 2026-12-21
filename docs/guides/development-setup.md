@@ -690,6 +690,8 @@ mod tests {
 
 #### Integration Tests
 
+> **Does not compile as written:** this example imports names that do not exist in the crate: `SecurityPolicy` -> `Capabilities`. Treat it as a sketch; see [Security Configuration](security-config.md) and the [API reference](https://docs.rs/wasm-sandbox) for the real API.
+
 ```rust
 // tests/integration_test.rs
 use wasm_sandbox::{WasmSandbox, SecurityPolicy};
@@ -975,6 +977,8 @@ jobs:
 ### Code Style
 
 Follow Rust standard formatting:
+
+> **Does not compile as written:** this example imports names that do not exist in the crate: `SecurityPolicy` -> `Capabilities`. Treat it as a sketch; see [Security Configuration](security-config.md) and the [API reference](https://docs.rs/wasm-sandbox) for the real API.
 
 ```rust
 // Use consistent naming

@@ -600,6 +600,8 @@ impl SecurityAuditor {
 
 ### Step 3: Use the new capability
 
+> **Does not compile as written:** this example imports names that do not exist in the crate: `SecurityPolicy` -> `Capabilities`. Treat it as a sketch; see [Security Configuration](security-config.md) and the [API reference](https://docs.rs/wasm-sandbox) for the real API.
+
 ```rust
 use wasm_sandbox::security::{Capabilities, SecurityPolicy};
 use wasm_sandbox::sandbox::Sandbox;

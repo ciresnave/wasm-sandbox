@@ -24,8 +24,6 @@ All types are `serde`-serialisable, so you can export them as JSON.
 
 ## Reading an instance's usage
 
-> **Does not compile as written:** this example imports names that do not exist in the crate: `MetricsCollector` -> `ResourceMonitor`; `MonitoringConfig` (no equivalent; planned or illustrative). Treat it as a sketch; see [Security Configuration](security-config.md) and the [API reference](https://docs.rs/wasm-sandbox) for the real API.
-
 ```rust
 let usage = sandbox.get_instance_resource_usage(instance_id)?;
 println!("calls = {}, bytes = {}", usage.cpu.function_calls, usage.memory.current_bytes);

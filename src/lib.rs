@@ -862,21 +862,10 @@ serde = { version = "1.0", features = ["derive"] }
             reason: e.to_string(),
         })?;
 
-    // The module is run by the sandbox itself, with no JavaScript glue, so it must not need wasm-bindgen
-    // imports: a plain C-ABI export instead.
-    let wrapped_source = format!(
-        r#"
-{source_content}
+    // The source is built as written, as a `cdylib`, with no JavaScript glue: the sandbox runs the module
+    // itself, so the file exports its functions with `#[unsafe(no_mangle)] pub extern "C" fn`.
 
-// Auto-export common function patterns
-#[unsafe(no_mangle)]
-pub extern "C" fn add(a: i32, b: i32) -> i32 {{
-    a + b
-}}
-"#
-    );
-
-    std::fs::write(src_dir.join("lib.rs"), wrapped_source).map_err(|e| {
+    std::fs::write(src_dir.join("lib.rs"), source_content).map_err(|e| {
         SandboxError::Filesystem {
             operation: "write_file".to_string(),
             path: src_dir.join("lib.rs"),

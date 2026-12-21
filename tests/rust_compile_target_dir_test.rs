@@ -34,7 +34,11 @@ async fn a_set_cargo_target_dir_does_not_move_the_compiled_module() {
     let dir = std::env::temp_dir().join(format!("wasm-sandbox-td-src-{}", std::process::id()));
     std::fs::create_dir_all(&dir).unwrap();
     let src = dir.join("good.rs");
-    std::fs::write(&src, "pub fn unused_helper() -> i32 { 1 }\n").unwrap();
+    std::fs::write(
+        &src,
+        "#[unsafe(no_mangle)]\npub extern \"C\" fn add(a: i32, b: i32) -> i32 { a + b }\n",
+    )
+    .unwrap();
 
     let sandbox = WasmSandbox::from_source(src.to_str().unwrap())
         .await

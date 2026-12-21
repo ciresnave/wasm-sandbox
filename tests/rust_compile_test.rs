@@ -63,8 +63,11 @@ async fn a_rust_file_compiles_loads_and_runs_its_export() {
         eprintln!("SKIPPED a_rust_file_compiles_loads_and_runs_its_export: {why}");
         return;
     }
-    // The compiler wraps every file and exports `add(i32, i32) -> i32` itself.
-    let path = write_source("good.rs", "pub fn unused_helper() -> i32 { 1 }\n");
+    // The file is built as written: it exports its own `add(i32, i32) -> i32`.
+    let path = write_source(
+        "good.rs",
+        "#[unsafe(no_mangle)]\npub extern \"C\" fn add(a: i32, b: i32) -> i32 { a + b }\n",
+    );
     let sandbox = match WasmSandbox::from_source(path.to_str().unwrap()).await {
         Ok(s) => s,
         Err(e) => panic!("a valid Rust file should compile and load: {e:?}"),

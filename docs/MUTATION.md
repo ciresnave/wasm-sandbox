@@ -58,7 +58,7 @@ Two more tests were added for the 152, 153 and 272 misses
 78 mutants in 2 h: 74 caught, 2 missed, 2 unviable.
 
 Missed (both explained under run 4, and kept on purpose):
-- `src/monitoring.rs:98:26` `>` -> `>=` in `update_memory` (equivalent)
+- `src/monitoring.rs:98:26` `>` -> `>=` in `update_memory` (argued equivalent, not proven: `Default::default()` calls `new()`)
 - `src/monitoring.rs:228:25` `>` -> `>=` in `check_resource_limit`, `ExecutionTime` arm (wall clock)
 
 Unviable: `get_detailed_usage` and `get_current_usage` -> `Default::default()`.
@@ -201,7 +201,7 @@ Missed, with the reason or the test that now covers it:
 - `:288:9` `InstanceConfig::builder` -> `Default::default()`: equivalent; `InstanceConfigBuilder::default()` calls `new()`.
 - `:505:9` `WasmSandbox::builder` -> `Default::default()`: equivalent; `WasmSandboxBuilder::default()` calls `new()`.
 - `:705:51` `/` -> `%` and `/` -> `*` in `WasmSandboxBuilder::build`: covered since by `the_builder_memory_limit_becomes_64k_pages_on_the_instance` (run 10).
-- `:917:8` delete `!` in `compile_rust_to_wasm` (the cargo exit-status check): killed by `a_rust_file_with_a_syntax_error_reports_the_cargo_failure`, which the environment variable skips in this run.
+- `:917:8` delete `!` in `compile_rust_to_wasm` (the cargo exit-status check): unconfirmed. The test expected to kill it, `a_rust_file_with_a_syntax_error_reports_the_cargo_failure`, is skipped by the environment variable in this run; run 12 measures it.
 
 Newly caught compared with run 7: `call_function` `||` -> `&&`, the `rs`, `py`, `c`/`cpp`/`cc`, `js`/`ts` and `go`
 arms of `compile_source_to_wasm`, and the stubs and Rust function `compile_*_to_wasm` returning `Ok(vec![..])`.
@@ -211,9 +211,9 @@ arms of `compile_source_to_wasm`, and the stubs and Rust function `compile_*_to_
 63 mutants in 58 min: 47 caught, 3 missed, 13 unviable (run 9: 43 / 7 / 13).
 
 Missed, all explained under run 9:
-- `src/lib.rs:288:9` `InstanceConfig::builder` -> `Default::default()` (equivalent)
-- `src/lib.rs:505:9` `WasmSandbox::builder` -> `Default::default()` (equivalent)
-- `src/lib.rs:901:8` delete `!` in `compile_rust_to_wasm` (killed by the syntax-error test, which the variable skips here)
+- `src/lib.rs:288:9` `InstanceConfig::builder` -> `Default::default()` (argued equivalent, not proven: `Default::default()` calls `new()`)
+- `src/lib.rs:505:9` `WasmSandbox::builder` -> `Default::default()` (argued equivalent, not proven: `Default::default()` calls `new()`)
+- `src/lib.rs:901:8` delete `!` in `compile_rust_to_wasm` (unconfirmed: the syntax-error test that should kill it is skipped by the variable here; run 12 measures it)
 
 Newly caught: `execute` -> `Ok(String::new())` and `Ok("xyzzy".into())`, and `build()` `/` -> `%` and `/` -> `*`.
 

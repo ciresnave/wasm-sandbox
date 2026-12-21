@@ -84,3 +84,37 @@ async fn an_unknown_function_is_not_implemented() {
     let reason = call_reason("nothing_special").await;
     assert_eq!(reason, "Function not found or not properly implemented");
 }
+
+const MODULE_PATH: &str = concat!(env!("CARGO_MANIFEST_DIR"), "/fixtures/test_module.wasm");
+
+#[tokio::test]
+async fn execute_builds_from_the_source_and_runs_main_with_the_arguments() {
+    let out = wasm_sandbox::execute(MODULE_PATH, &["a", "b"])
+        .await
+        .unwrap();
+    assert_eq!(out, r#"Executed with args: ["a", "b"]"#);
+}
+
+#[tokio::test]
+async fn execute_reports_a_source_that_cannot_be_built() {
+    assert!(matches!(
+        wasm_sandbox::execute("no/such/file.py", &[]).await,
+        Err(Error::Unsupported { .. })
+    ));
+}
+
+#[tokio::test]
+async fn the_builder_memory_limit_becomes_64k_pages_on_the_instance() {
+    let sandbox = WasmSandbox::builder()
+        .source(MODULE_PATH)
+        .memory_limit(64 * 1024 * 1024)
+        .timeout_duration(std::time::Duration::from_millis(1234))
+        .build()
+        .await
+        .unwrap();
+    let ids = sandbox.instance_ids();
+    assert_eq!(ids.len(), 1);
+    let config = &sandbox.get_instance(ids[0]).unwrap().config;
+    assert_eq!(config.resource_limits.memory.max_memory_pages, 1024);
+    assert_eq!(config.startup_timeout_ms, 1234);
+}

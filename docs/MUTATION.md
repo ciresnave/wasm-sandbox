@@ -183,6 +183,29 @@ Still missed:
 
 What the survivors need: a Rust, Python, C, JavaScript or Go compiler on the test machine (`compile_*_to_wasm` and the `compile_source_to_wasm` extension arms), a guest that returns error JSON (`call_function` `||`), and an observable sandbox config (`build()` `/`). `execute` and `from_source` go through the compilers too. No test for these has been written.
 
+## Run 8: `src/lib.rs` (invalid)
+
+The baseline `cargo test` failed in the unmutated tree (an untracked Rust-compile test was in the copied tree),
+so no mutants were tested. Nothing is recorded from it.
+
+## Run 9: `src/lib.rs`, with `WASM_SANDBOX_SKIP_RUST_COMPILE=1`
+
+Run with the variable set because `tests/rust_compile_test.rs` runs a nested `cargo build` and each mutant would
+rebuild its dependencies. The tree already had `web-sys` removed from the generated `Cargo.toml` template, so line
+numbers after about 805 are 6 lower than in runs 6 and 7.
+
+63 mutants in 69 min: 43 caught, 7 missed, 13 unviable.
+
+Missed, with the reason or the test that now covers it:
+- `:227:5` `execute` -> `Ok(String::new())` and -> `Ok("xyzzy".into())`: covered since by `execute_builds_from_the_source_and_runs_main_with_the_arguments` (run 10).
+- `:288:9` `InstanceConfig::builder` -> `Default::default()`: equivalent; `InstanceConfigBuilder::default()` calls `new()`.
+- `:505:9` `WasmSandbox::builder` -> `Default::default()`: equivalent; `WasmSandboxBuilder::default()` calls `new()`.
+- `:705:51` `/` -> `%` and `/` -> `*` in `WasmSandboxBuilder::build`: covered since by `the_builder_memory_limit_becomes_64k_pages_on_the_instance` (run 10).
+- `:917:8` delete `!` in `compile_rust_to_wasm` (the cargo exit-status check): killed by `a_rust_file_with_a_syntax_error_reports_the_cargo_failure`, which the environment variable skips in this run.
+
+Newly caught compared with run 7: `call_function` `||` -> `&&`, the `rs`, `py`, `c`/`cpp`/`cc`, `js`/`ts` and `go`
+arms of `compile_source_to_wasm`, and the stubs and Rust function `compile_*_to_wasm` returning `Ok(vec![..])`.
+
 ## Not yet run
 
 Every other file under `src/`.

@@ -1,5 +1,9 @@
 # Changelog
 
+## [0.8.14] - 2026-12-23 (allocated by pm-assist; behaviour change, no public API item changed)
+
+- `.rs` sources now build as written: no injected `add`, no wasm-bindgen or web-sys, and an own temporary target directory. Tests, `docs/MUTATION.md` and a monitoring guide.
+
 ## [0.8.12] - 2026-12-20 (allocated by pm-assist; docs only, not breaking)
 
 - Documentation: the streaming execution guide rewritten to the real API. No library change.

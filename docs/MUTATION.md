@@ -247,6 +247,51 @@ This settles the `:901`/`:917` `delete !` mutants of runs 9 and 10 (the cargo ex
 - `166:9: replace InstanceConfigBuilder::network_deny_all -> Self with Default::default()`
 - `195:9: replace InstanceConfigBuilder::network_max_connections -> Self with Default::default()`
 
+
+## Driver run: every other source file, one file at a time (base fb64cbf, before the call-API change)
+
+`cargo mutants --jobs 1 -f <file>` through the build slot, with `WASM_SANDBOX_SKIP_RUST_COMPILE=1`. Counts are as cargo-mutants printed them. The per-mutant lists are kept in the lane scratch output, not in this repo; a file with many "missed" has no test that exercises it, so read a count as "not covered", not as "bugs found". `src/runtime/wasmer*.rs` was not run: it needs the `wasmer-runtime` feature, which does not build on Windows.
+
+| File | Mutants | Time | Result |
+|---|---|---|---|
+| `src/bindings/python.rs` | 17 | 14m | 17 missed |
+| `src/communication/channels.rs` | 25 | 34m | 22 missed, 3 unviable |
+| `src/communication/io.rs` | 14 | 18m | 10 missed, 4 unviable |
+| `src/communication/memory_channel.rs` | 46 | 60m | 45 missed, 1 unviable |
+| `src/communication/memory.rs` | 25 | 34m | 23 missed, 2 unviable |
+| `src/communication/mod.rs` | 2 | 6m | 1 missed, 1 unviable |
+| `src/communication/rpc.rs` | 15 | 21m | 13 missed, 2 unviable |
+| `src/communication/streaming.rs` | 128 | 3h | 102 missed, 26 unviable |
+| `src/compiler/cargo.rs` | 25 | 36m | 25 missed |
+| `src/compiler/mod.rs` | 10 | 17m | 10 missed |
+| `src/compiler/wasi.rs` | 26 | 32m | 21 missed, 5 unviable |
+| `src/error.rs` | 6 | 5m | 6 unviable (no viable mutant: nothing was tested) |
+| `src/runtime/component.rs` | 79 | 58m | 34 missed, 7 caught, 38 unviable |
+| `src/runtime/mod.rs` | 4 | 7m | 1 missed, 1 caught, 2 unviable |
+| `src/runtime/network_policy.rs` | 26 | 24m | 3 missed, 20 caught, 3 unviable |
+| `src/runtime/wasm_common.rs` | 67 | 2h | 65 missed, 2 unviable |
+| `src/runtime/wasmtime.rs` | 67 | 63m | 29 missed, 23 caught, 15 unviable |
+| `src/security/audit.rs` | 43 | 42m | 29 missed, 14 unviable |
+| `src/security/capabilities.rs` | 105 | 2h | 103 missed, 2 unviable |
+| `src/security/resource_limits.rs` | 130 | 3h | 111 missed, 7 caught, 12 unviable |
+| `src/simple.rs` | 17 | 15m | 7 missed, 10 unviable |
+| `src/streaming.rs` | 23 | 18m | 9 missed, 14 unviable |
+| `src/templates/cli.rs` | 2 | 7m | 2 missed |
+| `src/templates/cli_tool.rs` | 2 | 7m | 2 missed |
+| `src/templates/generic.rs` | 2 | 7m | 2 missed |
+| `src/templates/http_server.rs` | 2 | 7m | 2 missed |
+| `src/templates/mcp_server.rs` | 11 | 19m | 11 missed |
+| `src/templates/mod.rs` | 11 | 18m | 10 missed, 1 unviable |
+| `src/utils/logging.rs` | 8 | 15m | 8 missed |
+| `src/utils/manifest.rs` | 40 | 53m | 38 missed, 2 unviable |
+| `src/utils/mod.rs` | 11 | 18m | 10 missed, 1 unviable |
+| `src/wrappers/cli_tool.rs` | 7 | 14m | 7 missed |
+| `src/wrappers/generic.rs` | 6 | 12m | 6 missed |
+| `src/wrappers/http_server_impl.rs` | 13 | 20m | 12 missed, 1 unviable |
+| `src/wrappers/http_server.rs` | 13 | 13m | 6 missed, 7 unviable |
+| `src/wrappers/mcp_server.rs` | 7 | 12m | 6 missed, 1 unviable |
+| `src/wrappers/mod.rs` | 1 | 5m | 1 missed |
+
 ## Not yet run
 
-Every other file under `src/`.
+`src/runtime/wasmer*.rs` (needs the `wasmer-runtime` feature; not built on Windows), and `src/runtime/wasmtime.rs` after the call-API change.

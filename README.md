@@ -31,10 +31,15 @@ let result: String = wasm_sandbox::run_with_timeout(
 let sandbox = WasmSandbox::builder()
     .source("my_program.rs")
     .timeout_duration(Duration::from_secs(60))
-    .memory_limit(64 * 1024 * 1024)
+    .memory_limit(64 * 1024 * 1024) // bytes
     .enable_file_access(false)
+    .enable_network(false)
     .build().await?;
 ```
+
+### What a source file must contain
+
+A `.rs` source is built with `cargo build --target wasm32-unknown-unknown --release` as a `cdylib`, so install the target once (`rustup target add wasm32-unknown-unknown`) and export each function with `#[unsafe(no_mangle)] pub extern "C" fn`, for example `pub extern "C" fn add(a: i32, b: i32) -> i32`. `sandbox.call(name, &args)` and `wasm_sandbox::run` run exported functions named `add` that take two `i32` and return an `i32`; any other name returns `Error::FunctionCall` ("Function not found or not properly implemented"). Add `tokio` (with the `macros` and `rt-multi-thread` features) to your `Cargo.toml` to use `#[tokio::main]`. The error variants are listed in the [Error Handling Guide](docs/guides/error-handling.md).
 
 ## Quick Links
 

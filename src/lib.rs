@@ -835,15 +835,7 @@ edition = "2021"
 crate-type = ["cdylib"]
 
 [dependencies]
-wasm-bindgen = "0.2"
 serde = { version = "1.0", features = ["derive"] }
-serde-wasm-bindgen = "0.6"
-
-[dependencies.web-sys]
-version = "0.3"
-features = [
-  "console",
-]
 "#;
 
     std::fs::write(temp_dir.join("Cargo.toml"), cargo_toml).map_err(|e| {
@@ -870,35 +862,10 @@ features = [
             reason: e.to_string(),
         })?;
 
-    let wrapped_source = format!(
-        r#"
-use wasm_bindgen::prelude::*;
+    // The source is built as written, as a `cdylib`, with no JavaScript glue: the sandbox runs the module
+    // itself, so the file exports its functions with `#[unsafe(no_mangle)] pub extern "C" fn`.
 
-// Import the `console.log` function from the Web API
-#[wasm_bindgen]
-extern "C" {{
-    #[wasm_bindgen(js_namespace = console)]
-    fn log(s: &str);
-}}
-
-// A macro to provide `println!(..)`-style syntax for `console.log` logging
-macro_rules! console_log {{
-    ( $( $t:tt )* ) => {{
-        log(&format!( $( $t )* ))
-    }}
-}}
-
-{source_content}
-
-// Auto-export common function patterns
-#[wasm_bindgen]
-pub fn add(a: i32, b: i32) -> i32 {{
-    a + b
-}}
-"#
-    );
-
-    std::fs::write(src_dir.join("lib.rs"), wrapped_source).map_err(|e| {
+    std::fs::write(src_dir.join("lib.rs"), source_content).map_err(|e| {
         SandboxError::Filesystem {
             operation: "write_file".to_string(),
             path: src_dir.join("lib.rs"),
@@ -912,6 +879,8 @@ pub fn add(a: i32, b: i32) -> i32 {{
         .arg("--target")
         .arg("wasm32-unknown-unknown")
         .arg("--release")
+        // Build into the temporary crate, whatever CARGO_TARGET_DIR or `build.target-dir` say.
+        .env("CARGO_TARGET_DIR", temp_dir.join("target"))
         .current_dir(&temp_dir)
         .output()
         .map_err(|e| SandboxError::Module {

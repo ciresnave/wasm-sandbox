@@ -291,6 +291,18 @@ Missed, by name (not yet classified, no test or reason line yet):
 
 Timed out: `:166:69` `&&` -> `||`; `:168:21` `+=` -> `-=` and `*=`; `:219:62` `&&` -> `||`; `:221:21` `+=` -> `-=` and `*=`.
 
+### Run 17 follow-up: the seven misses classified
+
+Baseline (unmutated) test time 126 s, auto limit 631 s. The six timeouts stay **unconfirmed** until a longer-limit single rerun of each (queued after these).
+- `:116`, `:118`, `:119` (evidence: hand break): new test `send_waits_out_each_valid_flag_that_is_not_writing_ready_instead_of_calling_it_invalid`. Unbroken: passes. Deleting each arm in turn fails exactly that test; file restored, `git status src` clean before and after.
+- `:166:80`, `:219:73` `<` -> `<=` on `retries`: reasoned, not proven. Both end in the same Timeout error; the mutant adds one 10 ms sleep, which only a flaky timing assertion could see.
+- `:301`, `:349` `register_host_function_*` -> `Ok(())`: reasoned, not proven. The `functions` map is written (`:314`, `:352`) and never read anywhere in the crate, so no public call can observe a registration. That is dead storage, reported to the cluster PM as a finding; not changed here.
+
+## Run 18 (evidence: cargo-mutants): `src/utils/manifest.rs` at 66c9b2a (`-f`, `--jobs 1 --no-shuffle`)
+
+40 listed (`cargo mutants --list`, N>0 control), 40 tested: 36 caught, 2 missed, 2 unviable, 0 timeouts. Baseline 57 s test, auto limit 288 s. The run waited 15,934 s (4.4 h) for a mutation-run slot before starting; the run itself took 46 min.
+- `:531:17` delete match arm `"readonly"` in `to_capabilities`, `:537:17` delete match arm `"pseudo"`: reasoned, not proven equivalent. The `_` fallback arm returns the same value (`ReadOnly` / `PseudoOnly`), so the arm only documents the spelling.
+
 ## Not yet run
 
 Every other file under `src/`.

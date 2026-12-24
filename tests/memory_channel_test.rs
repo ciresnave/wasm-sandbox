@@ -396,3 +396,20 @@ fn rpc_host_function_registration_succeeds_for_both_encodings() {
             .is_ok()
     );
 }
+
+#[test]
+fn send_waits_out_each_valid_flag_that_is_not_writing_ready_instead_of_calling_it_invalid() {
+    // READING (2), WRITING (4) and CLOSED (5) are valid wire values: the sender waits for
+    // WritingReady and times out, it does not report an invalid flag.
+    for f in [READING, WRITING, CLOSED] {
+        let r = rig();
+        set_flag(&r, f);
+        assert!(
+            is_comm(
+                r.channel.send_to_guest(b"x"),
+                "Timeout waiting for channel to be ready"
+            ),
+            "flag {f}"
+        );
+    }
+}

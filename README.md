@@ -12,22 +12,38 @@ Three levels, from one call to full control. Each snippet is a fragment: it assu
 
 ### 🚀 One-Line Execution (Dead Simple)
 
-```rust,ignore
+```rust,no_run
+# use std::time::Duration;
+# use wasm_sandbox::WasmSandbox;
+# #[tokio::main]
+# async fn main() -> Result<(), Box<dyn std::error::Error>> {
 // Auto-compile and run in one line!
 let result: i32 = wasm_sandbox::run("calculator.rs", "add", &(5, 3)).await?;
+# Ok(())
+# }
 ```
 
 ### ⏱️ With Timeout (Simple + Safe)
 
-```rust,ignore
+```rust,no_run
+# use std::time::Duration;
+# use wasm_sandbox::WasmSandbox;
+# #[tokio::main]
+# async fn main() -> Result<(), Box<dyn std::error::Error>> {
 let result: String = wasm_sandbox::run_with_timeout(
     "processor.py", "process", &"data", Duration::from_secs(30)
 ).await?;
+# Ok(())
+# }
 ```
 
 ### 🎛️ Builder Pattern (More Control)
 
-```rust,ignore
+```rust,no_run
+# use std::time::Duration;
+# use wasm_sandbox::WasmSandbox;
+# #[tokio::main]
+# async fn main() -> Result<(), Box<dyn std::error::Error>> {
 let sandbox = WasmSandbox::builder()
     .source("my_program.rs")
     .timeout_duration(Duration::from_secs(60))
@@ -35,6 +51,8 @@ let sandbox = WasmSandbox::builder()
     .enable_file_access(false)
     .enable_network(false)
     .build().await?;
+# Ok(())
+# }
 ```
 
 A complete program that builds a sandbox from a source file and calls an export (paths such as `calculator.rs` are resolved from the process's working directory; the sandbox needs no `mut`, since `call` takes `&self`):
@@ -218,7 +236,13 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
 
 ### Security Configuration
 
-```rust,ignore
+```rust,no_run
+# use std::time::Duration;
+# use wasm_sandbox::WasmSandbox;
+# #[tokio::main]
+# async fn main() -> Result<(), Box<dyn std::error::Error>> {
+# let mut sandbox = WasmSandbox::new()?;
+# let module_id = sandbox.load_module(&std::fs::read("module.wasm")?)?;
 use wasm_sandbox::security::{Capabilities, ResourceLimits};
 use wasm_sandbox::{EnvironmentCapability, InstanceConfig};
 
@@ -238,6 +262,8 @@ let config = InstanceConfig {
 };
 
 let instance_id = sandbox.create_instance(module_id, Some(config))?;
+# Ok(())
+# }
 ```
 
 The runtime applies the environment allow-list, the fuel budget and filesystem directory grants
@@ -255,38 +281,48 @@ See the [Security Configuration guide](docs/guides/security-config.md) and the r
 
 ### Resource Monitoring
 
-```rust,ignore
-use wasm_sandbox::security::ResourceLimits;
+```rust,no_run
+# use wasm_sandbox::WasmSandbox;
+# #[tokio::main]
+# async fn main() -> Result<(), Box<dyn std::error::Error>> {
+use wasm_sandbox::security::{CpuLimits, IoLimits, MemoryLimits, ResourceLimits};
+use wasm_sandbox::InstanceConfig;
 
 let limits = ResourceLimits {
-    max_memory: 128 * 1024 * 1024,  // 128MB
-    max_cpu_time: std::time::Duration::from_secs(60),
-    max_file_descriptors: 10,
-    max_network_connections: 5,
+    memory: MemoryLimits {
+        max_memory_pages: 2048, // 2048 x 64 KiB pages = 128 MiB
+        ..Default::default()
+    },
+    cpu: CpuLimits {
+        max_execution_time_ms: 60_000,
+        ..Default::default()
+    },
+    io: IoLimits {
+        max_open_files: 10,
+        ..Default::default()
+    },
     ..Default::default()
 };
 
+let mut sandbox = WasmSandbox::new()?;
+let module_id = sandbox.load_module(&std::fs::read("module.wasm")?)?;
+let config = InstanceConfig {
+    resource_limits: limits,
+    ..Default::default()
+};
+let instance_id = sandbox.create_instance(module_id, Some(config))?;
+
 // Monitor resource usage
-let usage = sandbox.get_resource_usage(instance_id)?;
-println!("Memory used: {} bytes", usage.memory_used);
+let usage = sandbox.get_instance_resource_usage(instance_id)?;
+println!("Memory used: {} bytes", usage.memory.current_bytes);
+# Ok(())
+# }
 ```
 
 ### HTTP Server Wrapping
 
-```rust,ignore
-use wasm_sandbox::wrappers::HttpServerWrapper;
-
-let wrapper = HttpServerWrapper::new()?;
-let server_spec = wrapper.create_server_spec(
-    "./my_server.wasm",
-    8080,
-    Some("./static".into()),
-)?;
-
-// Start the HTTP server in a sandbox
-let server_id = wrapper.start_server(server_spec).await?;
-println!("Server running on http://localhost:8080");
-```
+See [Sandboxing an HTTP Server](#sandboxing-an-http-server) above for a complete program, and
+[`examples/http_server.rs`](examples/http_server.rs) to run one.
 
 ## Building from Source
 

@@ -108,6 +108,11 @@
 #![allow(clippy::format_in_format_args)]
 #![allow(clippy::is_digit_ascii_radix)]
 
+/// Compiles the complete programs in the README (`no_run`) so its examples cannot rot.
+#[cfg(doctest)]
+#[doc = include_str!("../README.md")]
+pub struct ReadmeDoctests;
+
 #[cfg(all(feature = "wasmer-runtime", windows))]
 compile_error!(
     "the `wasmer-runtime` feature is not supported on Windows: wasmer 7 has no native compiler backend there"

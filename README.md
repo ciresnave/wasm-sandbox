@@ -12,14 +12,14 @@ Three levels, from one call to full control. Each snippet is a fragment: it assu
 
 ### 🚀 One-Line Execution (Dead Simple)
 
-```rust
+```rust,ignore
 // Auto-compile and run in one line!
 let result: i32 = wasm_sandbox::run("calculator.rs", "add", &(5, 3)).await?;
 ```
 
 ### ⏱️ With Timeout (Simple + Safe)
 
-```rust
+```rust,ignore
 let result: String = wasm_sandbox::run_with_timeout(
     "processor.py", "process", &"data", Duration::from_secs(30)
 ).await?;
@@ -27,7 +27,7 @@ let result: String = wasm_sandbox::run_with_timeout(
 
 ### 🎛️ Builder Pattern (More Control)
 
-```rust
+```rust,ignore
 let sandbox = WasmSandbox::builder()
     .source("my_program.rs")
     .timeout_duration(Duration::from_secs(60))
@@ -35,6 +35,25 @@ let sandbox = WasmSandbox::builder()
     .enable_file_access(false)
     .enable_network(false)
     .build().await?;
+```
+
+A complete program that builds a sandbox from a source file and calls an export (paths such as `calculator.rs` are resolved from the process's working directory; the sandbox needs no `mut`, since `call` takes `&self`):
+
+```rust,no_run
+use wasm_sandbox::WasmSandbox;
+
+#[tokio::main]
+async fn main() -> Result<(), Box<dyn std::error::Error>> {
+    // calculator.rs exports `#[unsafe(no_mangle)] pub extern "C" fn add(a: i32, b: i32) -> i32`
+    let sandbox = WasmSandbox::builder().source("calculator.rs").build().await?;
+    let sum: i32 = sandbox.call("add", &(5, 3)).await?;
+    println!("add = {sum}");
+    // Name the result type when you only want the error
+    let missing = sandbox.call::<_, i32>("nope", &(5, 3)).await.unwrap_err(); // Error::NotFound
+    let wrong_count = sandbox.call::<_, i32>("add", &(5,)).await.unwrap_err(); // Error::InvalidInput
+    println!("{missing}\n{wrong_count}");
+    Ok(())
+}
 ```
 
 ### What a source file must contain
@@ -75,7 +94,7 @@ Process datasets larger than memory with efficient streaming APIs for real-time 
 
 #### Basic Sandbox Usage
 
-```rust
+```rust,no_run
 use wasm_sandbox::{WasmSandbox, SandboxConfig};
 
 #[tokio::main]
@@ -84,14 +103,14 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     let mut sandbox = WasmSandbox::new()?;
     
     // Load a WebAssembly module
-    let wasm_bytes = std::fs::read("my_module.wasm")?;
+    let wasm_bytes = std::fs::read("my_module.wasm")?; // exports add(i32, i32) -> i32
     let module_id = sandbox.load_module(&wasm_bytes)?;
     
     // Create an instance of the module
     let instance_id = sandbox.create_instance(module_id, None)?;
     
-    // Call a function in the module
-    let result: String = sandbox.call_function(instance_id, "greet", &"World").await?;
+    // Call an exported function: arguments and results are i32, i64, f32 or f64
+    let result: i32 = sandbox.call_function(instance_id, "add", &(5, 3)).await?;
     
     println!("Result: {}", result);
     
@@ -101,7 +120,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
 
 ### Sandboxing an HTTP Server
 
-```rust
+```rust,no_run
 use wasm_sandbox::{
     WasmSandbox, InstanceConfig, 
     security::{Capabilities, NetworkCapability}
@@ -128,7 +147,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     let instance_id = sandbox.create_instance(module_id, Some(instance_config))?;
     
     // Start the HTTP server
-    let port: u16 = sandbox.call_function(instance_id, "start", &8080).await?;
+    let port: i32 = sandbox.call_function(instance_id, "start", &8080).await?;
     
     println!("HTTP server running on port {}", port);
     
@@ -172,7 +191,7 @@ This design allows for maximum flexibility while maintaining type safety. See [`
 
 `module.wasm` is any WebAssembly module that exports `add(i32, i32) -> i32` (a Rust `extern "C" fn add(a: i32, b: i32) -> i32` built for a wasm32 target is enough; see [`examples/sync_plugin_call.rs`](examples/sync_plugin_call.rs), which runs this same call against `fixtures/test_module.wasm`). Arguments are passed as one serialisable value, so two integers are the tuple `&(5, 3)`, and the return type is whatever the result deserialises into.
 
-```rust
+```rust,no_run
 use wasm_sandbox::WasmSandbox;
 
 #[tokio::main]
@@ -199,7 +218,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
 
 ### Security Configuration
 
-```rust
+```rust,ignore
 use wasm_sandbox::security::{Capabilities, ResourceLimits};
 use wasm_sandbox::{EnvironmentCapability, InstanceConfig};
 
@@ -236,7 +255,7 @@ See the [Security Configuration guide](docs/guides/security-config.md) and the r
 
 ### Resource Monitoring
 
-```rust
+```rust,ignore
 use wasm_sandbox::security::ResourceLimits;
 
 let limits = ResourceLimits {
@@ -254,7 +273,7 @@ println!("Memory used: {} bytes", usage.memory_used);
 
 ### HTTP Server Wrapping
 
-```rust
+```rust,ignore
 use wasm_sandbox::wrappers::HttpServerWrapper;
 
 let wrapper = HttpServerWrapper::new()?;
@@ -273,7 +292,7 @@ println!("Server running on http://localhost:8080");
 
 ```bash
 # Clone the repository
-git clone https://github.com/username/wasm-sandbox.git
+git clone https://github.com/ciresnave/wasm-sandbox.git
 cd wasm-sandbox
 
 # Build the project

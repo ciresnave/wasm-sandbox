@@ -267,6 +267,15 @@ Missed, by name:
 
 Not yet analysed: which of these are equivalent or wall-clock-dependent (the `>`/`>=` ones on time limits likely are, as in run 1), and which need a test. The baseline counts above are from the earlier driver run, whose method differs (all 37 files in one run), so the drop is indicative, not a like-for-like delta.
 
+## Hand-made known-bads for `tests/manifest_test.rs` (before the manifest cargo-mutants run)
+
+Five one-line breaks of `src/utils/manifest.rs`, each run against `cargo test --test manifest_test` with the file restored and `git status` clean before and after. Each fails named tests (all 39 pass unbroken):
+- `:369` `parts.len() != 2` -> `== 2`: `network_allowed_hosts_single_port_and_range`, `network_allowed_hosts_rejects_malformed_specs`
+- `:581` `"K" | "KB" => 1024` -> `1000`: `file_size_accepts_fractions_spaces_case_and_surrounding_whitespace`, `file_size_units_use_powers_of_1024`
+- `:514` `.is_empty()` -> `.is_empty() == false`: `process_allowed_with_commands_is_that_list`, `process_allowed_without_a_command_list_is_full`
+- `:533` fallback `ReadOnly` -> `Full`: `time_modes_and_the_read_only_fallback`
+- `:561` `c == '.'` -> `c == ','`: `file_size_accepts_fractions_spaces_case_and_surrounding_whitespace`
+
 ## Not yet run
 
 Every other file under `src/`.

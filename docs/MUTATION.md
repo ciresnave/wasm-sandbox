@@ -280,6 +280,17 @@ Five one-line breaks of `src/utils/manifest.rs`, each run against `cargo test --
 
 `capabilities.rs:670` delete the `"process" | "proc"` arm in `CapabilityManager::verify`, against `cargo test --test capability_verifiers_test` at the head with the arm pinned (cd7ec4e and later): fails `manager_routes_each_domain_and_its_alias_to_the_right_verifier`. File restored, `git status src` clean before and after. A cargo-mutants rerun of this one is not done.
 
+## Run 17 (evidence: cargo-mutants): `src/communication/memory_channel.rs` at cd7ec4e (`-f`, `--jobs 1 --no-shuffle`)
+
+46 listed (`cargo mutants --list`, N>0 control), 46 tested: 32 caught, 7 missed, 1 unviable, 6 timed out (auto limit about 630 s test; **timeouts unconfirmed until a longer-limit rerun**: all six are in the send/receive copy loops, where a mutant likely never terminates, so likely caught, not proven).
+
+Missed, by name (not yet classified, no test or reason line yet):
+- `:116:13`, `:118:13`, `:119:13` delete match arm 2 / 4 / 5 in `MemoryChannel::get_control_flag`
+- `:166:80` `<` -> `<=` in `send_to_guest`; `:219:73` `<` -> `<=` in `receive_from_guest`
+- `:301:9` `register_host_function_json` -> `Ok(())`; `:349:9` `register_host_function_msgpack` -> `Ok(())`
+
+Timed out: `:166:69` `&&` -> `||`; `:168:21` `+=` -> `-=` and `*=`; `:219:62` `&&` -> `||`; `:221:21` `+=` -> `-=` and `*=`.
+
 ## Not yet run
 
 Every other file under `src/`.

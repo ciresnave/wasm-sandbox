@@ -247,6 +247,26 @@ This settles the `:901`/`:917` `delete !` mutants of runs 9 and 10 (the cargo ex
 - `166:9: replace InstanceConfigBuilder::network_deny_all -> Self with Default::default()`
 - `195:9: replace InstanceConfigBuilder::network_max_connections -> Self with Default::default()`
 
+## Runs 14-16: the tests-first files (`-f <file>`, `--jobs 1 --no-shuffle`, detached trees at the heads named)
+
+| Run | File | Head | Baseline missed | Result now |
+|---|---|---|---|---|
+| 14 | `src/security/capabilities.rs` | 476cc73 | 103 | 105 tested: 102 caught, 1 missed, 2 unviable |
+| 15 | `src/security/resource_limits.rs` | 9b0bd75 | 111 | 130 tested: 111 caught, 7 missed, 12 unviable |
+| 16 | `src/streaming.rs` | ea7252c | 102 | 23 tested: 8 caught, 1 missed, 14 unviable |
+
+Missed, by name:
+- `capabilities.rs:670:13` delete match arm `"process" | "proc"` in `CapabilityManager::verify`
+- `resource_limits.rs:115:23` `>` -> `>=` in `MemoryResourceTracker::update`
+- `resource_limits.rs:140:9` `MemoryResourceTracker::reset_peak` -> `()`
+- `resource_limits.rs:212:26` `>` -> `>=` in `CpuResourceTracker::check_time_limit`
+- `resource_limits.rs:273:27` `>` -> `>=` in `CpuResourceTracker::apply_throttling`
+- `resource_limits.rs:275:42` `-` -> `+` in `CpuResourceTracker::apply_throttling`
+- `resource_limits.rs:531:20` and `:542:26` `>` -> `>=` in `TimeResourceTracker::check_limits`
+- `streaming.rs:295:9` `StreamingConfigExt::builder` -> `Default::default()`
+
+Not yet analysed: which of these are equivalent or wall-clock-dependent (the `>`/`>=` ones on time limits likely are, as in run 1), and which need a test. The baseline counts above are from the earlier driver run, whose method differs (all 37 files in one run), so the drop is indicative, not a like-for-like delta.
+
 ## Not yet run
 
 Every other file under `src/`.

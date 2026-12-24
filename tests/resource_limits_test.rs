@@ -253,6 +253,25 @@ fn cpu_throttling_is_skipped_at_full_usage_and_when_unset() {
     assert!(start.elapsed() < ms(60));
 }
 
+#[test]
+fn cpu_zero_limit_is_not_exceeded_until_time_has_actually_been_spent() {
+    // total 0 ms against a 0 ms limit is not "over" the limit (strictly greater is required).
+    let t = cpu(0, None, None);
+    assert!(t.check_time_limit().is_ok());
+}
+
+#[test]
+fn cpu_throttling_at_zero_percent_does_not_sleep() {
+    // 0% is the "unset" edge: the sleep formula only applies above 0. 50 calls that each slept
+    // would take at least 50 ms; none sleeping takes microseconds.
+    let t = cpu(1000, Some(0), None);
+    let start = Instant::now();
+    for _ in 0..50 {
+        t.apply_throttling();
+    }
+    assert!(start.elapsed() < ms(40));
+}
+
 // ----------------------------------------------------------------- IoResourceTracker
 
 #[allow(clippy::too_many_arguments)]

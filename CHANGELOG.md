@@ -1,5 +1,9 @@
 # Changelog
 
+## [0.8.15] - 2026-12-24 (allocated by pm-assist; docs only)
+
+- Benchmarks guide rewritten against the real benches.
+
 ## [0.8.14] - 2026-12-23 (allocated by pm-assist; behaviour change, no public API item changed)
 
 - `.rs` sources now build as written: no injected `add`, no wasm-bindgen or web-sys, and an own temporary target directory. Tests, `docs/MUTATION.md` and a monitoring guide.

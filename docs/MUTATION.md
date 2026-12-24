@@ -296,7 +296,7 @@ Timed out: `:166:69` `&&` -> `||`; `:168:21` `+=` -> `-=` and `*=`; `:219:62` `&
 Baseline (unmutated) test time 126 s, auto limit 631 s. The six timeouts stay **unconfirmed** until a longer-limit single rerun of each (queued after these).
 - `:116`, `:118`, `:119` (evidence: hand break): new test `send_waits_out_each_valid_flag_that_is_not_writing_ready_instead_of_calling_it_invalid`. Unbroken: passes. Deleting each arm in turn fails exactly that test; file restored, `git status src` clean before and after.
 - `:166:80`, `:219:73` `<` -> `<=` on `retries`: reasoned, not proven. Both end in the same Timeout error; the mutant adds one 10 ms sleep, which only a flaky timing assertion could see.
-- `:301`, `:349` `register_host_function_*` -> `Ok(())`: reasoned, not proven. The `functions` map is written (`:314`, `:352`) and never read anywhere in the crate, so no public call can observe a registration. That is dead storage, reported to the cluster PM as a finding; not changed here.
+- `:301`, `:349` `register_host_function_*` -> `Ok(())`: reasoned, not proven. The `functions` map is written (`:314`, `:352`) and never read anywhere in the crate, so no public call can observe a registration. Stored, not read, and now documented as such (rustdoc on `lane/call-any-export` 35b020d: "registered functions are stored; the channel does not dispatch guest calls"); the dispatcher is its own tests-first ROADMAP row, decided by pm-ants 2026-12-24. These two misses go away when that dispatcher lands.
 
 ## Run 18 (evidence: cargo-mutants): `src/utils/manifest.rs` at 66c9b2a (`-f`, `--jobs 1 --no-shuffle`)
 

@@ -247,7 +247,7 @@ This settles the `:901`/`:917` `delete !` mutants of runs 9 and 10 (the cargo ex
 - `166:9: replace InstanceConfigBuilder::network_deny_all -> Self with Default::default()`
 - `195:9: replace InstanceConfigBuilder::network_max_connections -> Self with Default::default()`
 
-## Runs 14-16: the tests-first files (`-f <file>`, `--jobs 1 --no-shuffle`, detached trees at the heads named)
+## Runs 14-16 (evidence: cargo-mutants): the tests-first files (`-f <file>`, `--jobs 1 --no-shuffle`, detached trees at the heads named)
 
 | Run | File | Head | Baseline missed | Result now |
 |---|---|---|---|---|
@@ -267,7 +267,7 @@ Missed, by name:
 
 Not yet analysed: which of these are equivalent or wall-clock-dependent (the `>`/`>=` ones on time limits likely are, as in run 1), and which need a test. The baseline counts above are from the earlier driver run, whose method differs (all 37 files in one run), so the drop is indicative, not a like-for-like delta.
 
-## Hand-made known-bads for `tests/manifest_test.rs` (before the manifest cargo-mutants run)
+## Hand breaks (evidence: hand break, not cargo-mutants) for `tests/manifest_test.rs`, before the manifest cargo-mutants run
 
 Five one-line breaks of `src/utils/manifest.rs`, each run against `cargo test --test manifest_test` with the file restored and `git status` clean before and after. Each fails named tests (all 39 pass unbroken):
 - `:369` `parts.len() != 2` -> `== 2`: `network_allowed_hosts_single_port_and_range`, `network_allowed_hosts_rejects_malformed_specs`
@@ -275,6 +275,10 @@ Five one-line breaks of `src/utils/manifest.rs`, each run against `cargo test --
 - `:514` `.is_empty()` -> `.is_empty() == false`: `process_allowed_with_commands_is_that_list`, `process_allowed_without_a_command_list_is_full`
 - `:533` fallback `ReadOnly` -> `Full`: `time_modes_and_the_read_only_fallback`
 - `:561` `c == '.'` -> `c == ','`: `file_size_accepts_fractions_spaces_case_and_surrounding_whitespace`
+
+### Hand break (evidence: hand break) for the one missed capabilities mutant
+
+`capabilities.rs:670` delete the `"process" | "proc"` arm in `CapabilityManager::verify`, against `cargo test --test capability_verifiers_test` at the head with the arm pinned (cd7ec4e and later): fails `manager_routes_each_domain_and_its_alias_to_the_right_verifier`. File restored, `git status src` clean before and after. A cargo-mutants rerun of this one is not done.
 
 ## Not yet run
 

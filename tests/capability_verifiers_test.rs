@@ -784,8 +784,14 @@ fn manager_routes_each_domain_and_its_alias_to_the_right_verifier() {
     assert!(m.verify("env", "set", &["A"]).is_ok());
     assert!(m.verify("environment", "set", &["A"]).is_ok());
     // process / proc: None denies exec
-    assert!(m.verify("process", "exec", &["ls"]).is_err());
-    assert!(m.verify("proc", "exec", &["ls"]).is_err());
+    assert!(is_violation(
+        m.verify("process", "exec", &["ls"]),
+        "Process execution denied"
+    ));
+    assert!(is_violation(
+        m.verify("proc", "exec", &["ls"]),
+        "Process execution denied"
+    ));
     // time: read-only
     assert!(m.verify("time", "get", &[]).is_ok());
     assert!(m.verify("time", "set", &[]).is_err());

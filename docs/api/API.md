@@ -125,38 +125,21 @@ let response: MyResponse = channel.call("my_method", &MyRequest { ... }).await?;
 
 ## Wrapper API
 
-### `HttpServerWrapper`
+The `wrappers` module generates wrapper source code for an application and compiles it to WebAssembly. It does not start servers or run programs itself. One trait and one spec describe the work:
 
-Wrapper for HTTP server applications.
+- `WrapperGenerator` has `generate_wrapper(&self, spec: &WrapperSpec) -> Result<String>`, `compile_wrapper(&self, code: &str, output_path: &Path) -> Result<()>` and `generate_and_compile(&self, spec, output_path)`, which does both.
+- `WrapperSpec` names the application (`app_type: ApplicationType`, `app_path`, `arguments`, `environment`, `working_directory`, and a communication spec). `ApplicationType` is `HttpServer { port }`, `McpServer { port, schema_path }`, `CliTool { interactive }` or `Generic`.
 
-```rust
-use wasm_sandbox::wrappers::HttpServerWrapper;
+### Generators
 
-let wrapper = HttpServerWrapper::new()?;
-let server_id = wrapper.start_server(server_spec).await?;
-```
+| Application | Type |
+|---|---|
+| HTTP server | `HttpServerGenerator`, built with `HttpServerGenerator::new()` or `with_config(HttpServerConfig)`; both are re-exported as `wasm_sandbox::wrappers::{HttpServerGenerator, HttpServerConfig}` |
+| MCP server | `wasm_sandbox::wrappers::mcp_server::McpServerGenerator` |
+| CLI tool | `wasm_sandbox::wrappers::cli_tool::CliToolGenerator` |
+| Anything else | `wasm_sandbox::wrappers::generic::GenericGenerator` |
 
-### `McpServerWrapper`
-
-Wrapper for Model Context Protocol servers.
-
-```rust
-use wasm_sandbox::wrappers::McpServerWrapper;
-
-let wrapper = McpServerWrapper::new()?;
-let server_id = wrapper.start_server(server_spec).await?;
-```
-
-### `CliWrapper`
-
-Wrapper for command-line applications.
-
-```rust
-use wasm_sandbox::wrappers::CliWrapper;
-
-let wrapper = CliWrapper::new()?;
-let result = wrapper.run_cli_app(app_spec).await?;
-```
+To run a compiled wrapper, load it like any other module (see Core Types above). For a complete program that sandboxes an HTTP server, see the README.
 
 ## Error Handling
 

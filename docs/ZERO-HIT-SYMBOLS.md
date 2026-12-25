@@ -2,11 +2,11 @@ The earlier count "28 zero-hit symbols (22 left)" was unverified and is replaced
 
 # Zero-hit symbols
 
-A zero-hit symbol is an identifier in single backticks in a tracked Markdown file (CHANGELOG.md excluded) that no tracked `.rs` or `.toml` file mentions. Candidates are CamelCase names, snake_case names with an underscore, and names followed by `()`; for `a::b::C` the symbol is `C`.
+A zero-hit symbol is an identifier in single backticks in a tracked Markdown file (CHANGELOG.md and this list excluded) that no tracked `.rs` or `.toml` file mentions and that is not a tracked file's name. Candidates are CamelCase names, snake_case names with an underscore, and names followed by `()`; for `a::b::C` the symbol is `C`.
 
 Regenerate: `python tools/zero_hit_symbols.py` (reads files from `git ls-files`; it first checks that `WasmSandbox` is a hit and `ZzNoSuchSymbol` is not).
 
-Measured at origin/main e8513ab (script at the commit that adds it): 62 docs scanned, 92 code files, 213 distinct candidates, **41 zero-hit**. Some may be deliberate mentions of an API that does not exist; each is read before it is changed.
+Measured at origin/main e8513ab: 62 docs scanned, 92 code files, 213 distinct candidates, **39 zero-hit**. The list is a heuristic, not a verdict: some are deliberate mentions of an API that does not exist ("no `X`"), a sketch marked as not compiling, or another language's binding docs. Each is read before it is changed.
 
 | Symbol | Docs naming it |
 |---|---|
@@ -48,6 +48,4 @@ Measured at origin/main e8513ab (script at the commit that adds it): 62 docs sca
 | `execution_timeout` | examples/README.md |
 | `hot_reload_enabled` | docs/guides/hot-reload.md |
 | `network_callback` | docs/guides/resource-management.md |
-| `startup_fixed` | docs/guides/benchmarks.md |
-| `wasmer_wasi_test` | ROADMAP.md |
 | `with_memory_limit` | docs/guides/MIGRATION.md |

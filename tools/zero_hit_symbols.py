@@ -2,7 +2,7 @@
 """List zero-hit symbols.
 
 Definition: a zero-hit symbol is an identifier written in single backticks in a tracked
-Markdown file (README.md, CHANGELOG.md excluded) that no tracked Rust or TOML file mentions.
+Markdown file (README.md, CHANGELOG.md excluded) that no tracked Rust or TOML file mentions and that is not a tracked file's name.
 Candidates look like code names: CamelCase, snake_case with an underscore, or followed by `()`.
 For a path such as `a::b::C` the last segment is the symbol. Files come from `git ls-files`
 (the index), never a disk walk.
@@ -17,11 +17,14 @@ def ls(*pats):
     out = subprocess.run(["git", "ls-files", "-z", *pats], capture_output=True, check=True).stdout
     return [p for p in out.decode().split("\0") if p]
 
-docs = [p for p in ls("*.md") if not p.endswith("CHANGELOG.md")]
+docs = [p for p in ls("*.md") if not p.endswith("CHANGELOG.md") and p != "docs/ZERO-HIT-SYMBOLS.md"]
 code = ls("*.rs", "*.toml")
+stems = {re.sub(r"\.[^.]*$", "", q.rsplit("/", 1)[-1]) for q in ls()}  # file stems count as hits
 corpus = "\n".join(open(p, encoding="utf-8", errors="replace").read() for p in code)
 
 def is_hit(sym):
+    if sym in stems:
+        return True
     return re.search(r"(?<![A-Za-z0-9_])" + re.escape(sym) + r"(?![A-Za-z0-9_])", corpus) is not None
 
 assert is_hit("WasmSandbox"), "control failed: WasmSandbox must be a hit"

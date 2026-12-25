@@ -6,18 +6,15 @@ A zero-hit symbol is an identifier in single backticks in a tracked Markdown fil
 
 Regenerate: `python tools/zero_hit_symbols.py` (reads files from `git ls-files`; it first checks that `WasmSandbox` is a hit and `ZzNoSuchSymbol` is not).
 
-Measured at origin/main e8513ab: 62 docs scanned, 92 code files, 213 distinct candidates, **39 zero-hit**. The list is a heuristic, not a verdict: some are deliberate mentions of an API that does not exist ("no `X`"), a sketch marked as not compiling, or another language's binding docs. Each is read before it is changed.
+Measured at origin/main e8513ab plus the doc fixes on this branch: 62 docs scanned, 92 code files, 224 distinct candidates, **35 zero-hit**. The list is a heuristic, not a verdict: some are deliberate mentions of an API that does not exist ("no `X`"), a sketch marked as not compiling, or another language's binding docs. Each is read before it is changed.
 
 | Symbol | Docs naming it |
 |---|---|
 | `AlertLevel` | docs/guides/resource-management.md |
 | `BenchmarkConfig` | docs/guides/benchmarks.md |
-| `CliWrapper` | docs/api/API.md |
 | `DiagnosticTools` | docs/guides/troubleshooting.md |
 | `ExecutionCache` | docs/guides/examples.md |
-| `HttpServerWrapper` | docs/api/API.md |
 | `IsolationLevel` | docs/guides/multi-tenant-isolation.md |
-| `McpServerWrapper` | docs/api/API.md |
 | `MetricsCollector` | docs/guides/monitoring.md |
 | `MonitoringConfig` | docs/guides/monitoring.md |
 | `MultiTenantSandbox` | docs/guides/multi-tenant-isolation.md |
@@ -45,7 +42,6 @@ Measured at origin/main e8513ab: 62 docs scanned, 92 code files, 213 distinct ca
 | `TestBuilder` | docs/guides/development-tools.md |
 | `WasmError` | docs/guides/basic-usage.md, docs/guides/faq.md |
 | `alert_callback` | docs/guides/resource-management.md |
-| `execution_timeout` | examples/README.md |
 | `hot_reload_enabled` | docs/guides/hot-reload.md |
 | `network_callback` | docs/guides/resource-management.md |
 | `with_memory_limit` | docs/guides/MIGRATION.md |

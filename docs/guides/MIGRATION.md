@@ -51,9 +51,12 @@ let config = SandboxConfig {
 };
 
 // Or use builder pattern (recommended):
-let config = SandboxConfig::default()
-    .with_memory_limit(64 * 1024 * 1024)
-    .with_timeout(Duration::from_secs(30));
+let sandbox = WasmSandbox::builder()
+    .source("module.rs")
+    .memory_limit(64 * 1024 * 1024)
+    .timeout_duration(Duration::from_secs(30))
+    .build()
+    .await?;
 ```
 
 #### 3. Extension Traits for Advanced Features
@@ -189,10 +192,13 @@ let config = SandboxConfig::new().with_memory_limit(64 * 1024 * 1024);
 // After
 let instance_config = InstanceConfig {
     resource_limits: ResourceLimits {
-        memory_bytes: Some(64 * 1024 * 1024),
-        ..ResourceLimits::default()
+        memory: MemoryLimits {
+            max_memory_pages: 1024, // 64 MiB in 64 KiB pages
+            ..Default::default()
+        },
+        ..Default::default()
     },
-    ..InstanceConfig::default()
+    ..Default::default()
 };
 ```
 

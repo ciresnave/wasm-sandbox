@@ -274,6 +274,8 @@ impl CommunicationChannel for MemoryChannel {
 }
 
 /// Memory RPC channel
+///
+/// Registered functions are stored; the channel does not dispatch guest calls to them.
 pub struct MemoryRpcChannel {
     /// Communication channel for RPC
     channel: Arc<MemoryChannel>,

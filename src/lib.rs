@@ -108,6 +108,11 @@
 #![allow(clippy::format_in_format_args)]
 #![allow(clippy::is_digit_ascii_radix)]
 
+/// Compiles the complete programs in the README (`no_run`) so its examples cannot rot.
+#[cfg(doctest)]
+#[doc = include_str!("../README.md")]
+pub struct ReadmeDoctests;
+
 #[cfg(all(feature = "wasmer-runtime", windows))]
 compile_error!(
     "the `wasmer-runtime` feature is not supported on Windows: wasmer 7 has no native compiler backend there"
@@ -408,52 +413,29 @@ impl WasmSandbox {
                 identifier: instance_id.to_string(),
             })?;
 
-        // Special case: simple two-parameter i32 functions for testing
-        if function_name == "add" {
-            // Try to deserialize params as (i32, i32)
-            let params_json = serde_json::to_string(&params)?;
-            if let Ok(tuple_params) = serde_json::from_str::<(i32, i32)>(&params_json) {
-                let result = instance
-                    .instance
-                    .call_simple_function(function_name, &[tuple_params.0, tuple_params.1])?;
-                let result_json = serde_json::to_string(&result)?;
-                return Ok(serde_json::from_str(&result_json)?);
-            }
-        }
-
-        // Fall back to generic JSON-based function calling
-        let caller = instance.instance.function_caller();
         let params_json = serde_json::to_string(&params)?;
-        let result_json = caller.call_function_json(function_name, &params_json)?;
-
-        // Try to deserialize the result, but handle JSON errors gracefully
-        match serde_json::from_str(&result_json) {
-            Ok(result) => Ok(result),
-            Err(serde_err) => {
-                // Check if the result_json contains an error response
-                if result_json.contains("error") || result_json.contains("Error") {
-                    return Err(SandboxError::FunctionCall {
-                        function_name: function_name.to_string(),
-                        reason: format!("Function call failed: {}", result_json),
-                    });
+        let caller = instance.instance.function_caller();
+        let result_json = match caller.call_function_json(function_name, &params_json) {
+            Ok(json) => json,
+            // A backend without typed calls still runs exports whose arguments are all i32.
+            Err(SandboxError::UnsupportedOperation { message }) => {
+                match serde_json::from_str::<Vec<i32>>(&params_json) {
+                    Ok(ints) => {
+                        let n = instance
+                            .instance
+                            .call_simple_function(function_name, &ints)?;
+                        n.to_string()
+                    }
+                    Err(_) => return Err(SandboxError::UnsupportedOperation { message }),
                 }
-
-                // Check if it's the stub implementation response format
-                if result_json.contains("\"success\": true") {
-                    // This is the stub implementation - create a proper error for non-existent functions
-                    return Err(SandboxError::FunctionCall {
-                        function_name: function_name.to_string(),
-                        reason: "Function not found or not properly implemented".to_string(),
-                    });
-                }
-
-                // If it's a JSON deserialization error, create a more helpful error
-                Err(SandboxError::FunctionCall {
-                    function_name: function_name.to_string(),
-                    reason: format!("Failed to deserialize function result: {}", serde_err),
-                })
             }
-        }
+            Err(e) => return Err(e),
+        };
+
+        serde_json::from_str(&result_json).map_err(|e| SandboxError::FunctionCall {
+            function_name: function_name.to_string(),
+            reason: format!("Failed to deserialize function result: {e}"),
+        })
     }
 
     /// Create a new sandbox from source code with automatic compilation and configuration.

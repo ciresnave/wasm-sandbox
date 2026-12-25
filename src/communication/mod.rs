@@ -24,8 +24,12 @@ type StringHandlerFunction = Box<dyn Fn(&str) -> Result<String> + Send + Sync + 
 type ByteHandlerFunction = Box<dyn Fn(&[u8]) -> Result<Vec<u8>> + Send + Sync + 'static>;
 
 /// RPC mechanism between host and guest (dyn-compatible part)
+///
+/// Registered functions are stored; the channel does not dispatch guest calls to them.
 pub trait RpcChannel: Send + Sync {
     /// Register a host function with JSON serialization
+    ///
+    /// Registered functions are stored; the channel does not dispatch guest calls to them.
     fn register_host_function_json(
         &mut self,
         name: &str,
@@ -36,6 +40,8 @@ pub trait RpcChannel: Send + Sync {
     fn call_guest_function_json(&self, function_name: &str, params_json: &str) -> Result<String>;
 
     /// Register a host function with MessagePack serialization
+    ///
+    /// Registered functions are stored; the channel does not dispatch guest calls to them.
     fn register_host_function_msgpack(
         &mut self,
         name: &str,
@@ -52,7 +58,9 @@ pub trait RpcChannel: Send + Sync {
 
 /// Extension trait for type-safe RPC operations (generic, not dyn-compatible)
 pub trait RpcChannelExt {
-    /// Register a host function that can be called from the guest
+    /// Register a host function with typed parameters and result
+    ///
+    /// Registered functions are stored; the channel does not dispatch guest calls to them.
     fn register_host_function<F, Params, Return>(&mut self, name: &str, function: F) -> Result<()>
     where
         F: Fn(Params) -> Result<Return> + Send + Sync + 'static,

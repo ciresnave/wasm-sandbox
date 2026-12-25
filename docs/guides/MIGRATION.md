@@ -15,7 +15,7 @@ use wasm_sandbox::WasmSandbox;
 let mut sandbox = WasmSandbox::new()?;
 let module_id = sandbox.load_module(&wasm_bytes)?;
 let instance_id = sandbox.create_instance(module_id, None)?;
-let result: String = sandbox.call_function(instance_id, "greet", &"World").await?;
+let result: i32 = sandbox.call_function(instance_id, "add", &(5, 3)).await?;
 ```
 
 **After (v0.2.0):**
@@ -27,8 +27,8 @@ let module_id = sandbox.load_module(&wasm_bytes)?;
 let instance_id = sandbox.create_instance(module_id, None)?;
 
 // For generic/async operations, import extension traits
-let result: String = sandbox.get_instance(instance_id)?
-    .call_function("greet", &"World").await?;
+let result: i32 = sandbox.get_instance(instance_id)?
+    .call_function("add", &(5, 3)).await?;
 ```
 
 #### 2. Configuration Changes

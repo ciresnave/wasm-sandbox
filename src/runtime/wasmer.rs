@@ -446,22 +446,23 @@ impl WasmerFunctionCaller {
 }
 
 impl WasmFunctionCaller for WasmerFunctionCaller {
-    fn call_function_json(&self, function_name: &str, params_json: &str) -> Result<String> {
-        // For now, implement a simple echo function
-        // In a real implementation, this would call the actual WASM function
-        // and handle serialization/deserialization properly
-        Ok(format!(
-            r#"{{"result": "Function {} called with params: {}", "success": true}}"#,
-            function_name, params_json
-        ))
+    fn call_function_json(&self, function_name: &str, _params_json: &str) -> Result<String> {
+        Err(Error::UnsupportedOperation {
+            message: format!(
+                "the Wasmer backend does not implement JSON calls (function '{function_name}'); \
+                 call_function runs exports with i32 parameters through call_simple_function"
+            ),
+        })
     }
 
-    fn call_function_msgpack(&self, function_name: &str, params_msgpack: &[u8]) -> Result<Vec<u8>> {
-        // Convert to JSON for now
-        let params_json = String::from_utf8_lossy(params_msgpack);
-        let result_json =
-            WasmFunctionCaller::call_function_json(self, function_name, &params_json)?;
-        Ok(result_json.into_bytes())
+    fn call_function_msgpack(
+        &self,
+        function_name: &str,
+        _params_msgpack: &[u8],
+    ) -> Result<Vec<u8>> {
+        Err(Error::UnsupportedOperation {
+            message: format!("MessagePack calls are not implemented (function '{function_name}')"),
+        })
     }
 
     fn as_any(&self) -> &dyn Any {

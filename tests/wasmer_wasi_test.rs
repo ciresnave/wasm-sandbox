@@ -467,3 +467,19 @@ fn unsupported_or_unsatisfiable_grants_are_loud_errors() {
     assert!(err(caps_with(split)));
     assert!(err(caps_with(readable(&dir.path().join("missing")))));
 }
+
+#[test]
+fn the_json_caller_reports_that_it_is_not_implemented_instead_of_echoing() {
+    let instance = instantiate(Capabilities::minimal()).expect("instance");
+    let caller = instance.function_caller();
+    let result = caller.call_function_json("add", "[1,2]");
+    assert!(
+        matches!(result, Err(Error::UnsupportedOperation { .. })),
+        "{result:?}"
+    );
+    let result = caller.call_function_msgpack("add", b"[1,2]");
+    assert!(
+        matches!(result, Err(Error::UnsupportedOperation { .. })),
+        "{result:?}"
+    );
+}

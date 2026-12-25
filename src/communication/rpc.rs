@@ -10,6 +10,8 @@ use crate::communication::{
 use crate::error::{Error, Result};
 
 /// JSON-RPC implementation
+///
+/// Registered functions are stored; the channel does not dispatch guest calls to them.
 pub struct JsonRpcChannel {
     /// Communication channel
     #[allow(dead_code)]

@@ -1,6 +1,6 @@
 # Changelog
 
-## [Unreleased] (version allocated by pm-assist at the gate)
+## [0.9.0] - 2026-12-25 (allocated by pm-assist; BREAKING: pre-1.0 minor bump)
 
 - **Breaking:** `call_function`, `call` and `run` run the named export with typed arguments (`i32`, `i64`, `f32`, `f64`, passed as a tuple) and return its result; the result values and the error types returned change. On the Wasmtime backend, a name the module does not export returns `Error::NotFound`; a wrong argument count or type returns `Error::InvalidInput`; a trap returns `Error::WasmRuntime`. The Wasmer backend's JSON caller returns `Error::UnsupportedOperation`.
 - README examples are compiled as doctests (`ReadmeDoctests`) and use the real API. Registered host functions are documented as stored, not dispatched.

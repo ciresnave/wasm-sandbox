@@ -170,6 +170,23 @@ fn send_waits_then_times_out_when_the_flag_never_becomes_writing_ready() {
 }
 
 #[test]
+fn send_gives_up_within_seconds_when_the_flag_never_becomes_writing_ready() {
+    // Bounded by a deadline so a wait loop that never ends fails by assertion, not by hanging.
+    // The `&&` in the wait condition becoming `||` loops forever here (mutant :166:69).
+    let r = rig();
+    set_flag(&r, READY);
+    let channel = r.channel.clone();
+    let (tx, rx) = std::sync::mpsc::channel();
+    std::thread::spawn(move || {
+        let _ = tx.send(channel.send_to_guest(b"x"));
+    });
+    let res = rx
+        .recv_timeout(std::time::Duration::from_secs(10))
+        .expect("send_to_guest must give up within 10 s");
+    assert!(is_comm(res, "Timeout waiting for channel to be ready"));
+}
+
+#[test]
 fn send_proceeds_when_the_flag_becomes_writing_ready_during_the_wait() {
     let r = rig();
     set_flag(&r, READY);

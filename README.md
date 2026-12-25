@@ -58,7 +58,7 @@ let sandbox = WasmSandbox::builder()
 A complete program that builds a sandbox from a source file and calls an export (paths such as `calculator.rs` are resolved from the process's working directory; the sandbox needs no `mut`, since `call` takes `&self`):
 
 ```rust,no_run
-use wasm_sandbox::WasmSandbox;
+use wasm_sandbox::{Error, WasmSandbox};
 
 #[tokio::main]
 async fn main() -> Result<(), Box<dyn std::error::Error>> {
@@ -66,17 +66,22 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     let sandbox = WasmSandbox::builder().source("calculator.rs").build().await?;
     let sum: i32 = sandbox.call("add", &(5, 3)).await?;
     println!("add = {sum}");
-    // Name the result type when you only want the error
-    let missing = sandbox.call::<_, i32>("nope", &(5, 3)).await.unwrap_err(); // Error::NotFound
-    let wrong_count = sandbox.call::<_, i32>("add", &(5,)).await.unwrap_err(); // Error::InvalidInput
-    println!("{missing}\n{wrong_count}");
+    // Name the result type when you only want the error, then match on the variant
+    let missing = sandbox.call::<_, i32>("nope", &(5, 3)).await.unwrap_err();
+    assert!(matches!(missing, Error::NotFound { .. }));
+    let wrong_count = sandbox.call::<_, i32>("add", &(5,)).await.unwrap_err();
+    assert!(matches!(wrong_count, Error::InvalidInput { .. }));
+    match sandbox.call::<_, i32>("add", &("a", 3)).await {
+        Err(Error::InvalidInput { field, reason, .. }) => println!("{field}: {reason}"), // params[0]: "a" is not an i32
+        other => panic!("expected InvalidInput, got {other:?}"),
+    }
     Ok(())
 }
 ```
 
 ### What a source file must contain
 
-A `.rs` source is built with `cargo build --target wasm32-unknown-unknown --release` as a `cdylib`, so install the target once (`rustup target add wasm32-unknown-unknown`) and export each function with `#[unsafe(no_mangle)] pub extern "C" fn`, for example `pub extern "C" fn add(a: i32, b: i32) -> i32`. `sandbox.call(name, &args)`, `call_function` and `wasm_sandbox::run` run an exported function by name. Its parameters and results are `i32`, `i64`, `f32` or `f64`; pass the arguments as a tuple (`&(5, 3)`) or `()` for none, and a function with several results returns a tuple. A missing export is `Error::NotFound`, a wrong argument count or type is `Error::InvalidInput`, and a trap is `Error::WasmRuntime`. Add `tokio` (with the `macros` and `rt-multi-thread` features) to your `Cargo.toml` to use `#[tokio::main]`. The error variants are listed in the [Error Handling Guide](docs/guides/error-handling.md).
+The first build of a project that uses this crate takes several minutes (it compiles wasmtime); later builds are much faster. A `.rs` source is built with `cargo build --target wasm32-unknown-unknown --release` as a `cdylib`, so install the target once (`rustup target add wasm32-unknown-unknown`) and export each function with `#[unsafe(no_mangle)] pub extern "C" fn` (this crate is on Rust edition 2024, where `unsafe(no_mangle)` is required; the `rustup target add` step is stated here, not tested), for example `pub extern "C" fn add(a: i32, b: i32) -> i32`. `sandbox.call(name, &args)`, `call_function` and `wasm_sandbox::run` run an exported function by name. Its parameters and results are `i32`, `i64`, `f32` or `f64`; pass the arguments as a tuple (`&(5, 3)`) or `()` for none, and a function with several results returns a tuple. A missing export is `Error::NotFound`, a wrong argument count or type is `Error::InvalidInput`, and a trap is `Error::WasmRuntime`. Add `tokio` (with the `macros` and `rt-multi-thread` features) to your `Cargo.toml` to use `#[tokio::main]`. The error variants are listed in the [Error Handling Guide](docs/guides/error-handling.md).
 
 ## Quick Links
 

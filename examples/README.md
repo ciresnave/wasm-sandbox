@@ -64,28 +64,30 @@ See [`ml_model.rs`](ml_model.rs) for ML model execution with:
 
 ### Configuration Builder Pattern
 
+Limits are set per instance through `InstanceConfig`. Each limit group has its own struct (`MemoryLimits`, `CpuLimits`, `IoLimits`, `TimeLimits`) and `fuel` is an `Option<u64>`:
+
 ```rust
-use wasm_sandbox::{WasmSandbox, SandboxConfig, InstanceConfig};
-use wasm_sandbox::security::{Capabilities, ResourceLimits, FilesystemCapability};
-use std::time::Duration;
+use wasm_sandbox::InstanceConfig;
+use wasm_sandbox::security::{CpuLimits, MemoryLimits, ResourceLimits};
 
 let instance_config = InstanceConfig {
-    capabilities: Capabilities {
-        filesystem: vec![
-            FilesystemCapability::ReadOnly("/input".into()),
-            FilesystemCapability::WriteOnly("/output".into()),
-        ],
-        network: vec![], // No network access
-        ..Capabilities::minimal()
-    },
     resource_limits: ResourceLimits {
-        memory_bytes: Some(64 * 1024 * 1024), // 64MB
-        execution_timeout: Some(Duration::from_secs(30)),
-        max_fuel: Some(1_000_000), // Computational limit
-        ..ResourceLimits::default()
+        memory: MemoryLimits {
+            max_memory_pages: 1024, // 1024 x 64 KiB pages = 64 MiB
+            ..Default::default()
+        },
+        cpu: CpuLimits {
+            max_execution_time_ms: 30_000,
+            ..Default::default()
+        },
+        fuel: Some(1_000_000), // computational limit
+        ..Default::default()
     },
+    ..Default::default()
 };
 ```
+
+Pass it to `create_instance(module_id, Some(instance_config))`. Capabilities (filesystem, network) are set on the same `InstanceConfig`; see the [security configuration guide](../docs/guides/security-config.md).
 
 ### Error Handling Pattern
 
@@ -151,10 +153,10 @@ while let Some(chunk) = stream.next().await {
    - Solution: Check capabilities configuration, ensure required permissions
 
 4. **Memory limit errors**
-   - Solution: Increase `memory_bytes` in `ResourceLimits`
+   - Solution: Increase `memory.max_memory_pages` in `ResourceLimits`
 
 5. **Timeout errors**
-   - Solution: Increase `execution_timeout` or optimize WASM code
+   - Solution: Increase `cpu.max_execution_time_ms` or optimize WASM code
 
 ### Debug Mode
 

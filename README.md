@@ -8,7 +8,7 @@ A secure WebAssembly sandbox for running untrusted code with **dead-simple ease 
 
 ## Progressive complexity APIs
 
-Three levels, from one call to full control. Each snippet is a fragment: it assumes `use std::time::Duration; use wasm_sandbox::WasmSandbox;` and an `async fn` that returns `Result<_, wasm_sandbox::Error>` (the `?` operator needs one). Sources like `calculator.rs` are compiled to WebAssembly for you first.
+Three levels, from one call to full control. Each snippet is a fragment: it assumes `use std::time::Duration; use wasm_sandbox::WasmSandbox;` and an `async fn` that returns `Result<_, wasm_sandbox::Error>` (the `?` operator needs one). Sources like `calculator.rs` (a Rust file; Python sources are not supported) are compiled to WebAssembly for you first, by running `cargo`, so `cargo` must be on your `PATH`. Source paths are resolved from the process's working directory.
 
 ### 🚀 One-Line Execution (Dead Simple)
 
@@ -30,8 +30,8 @@ let result: i32 = wasm_sandbox::run("calculator.rs", "add", &(5, 3)).await?;
 # use wasm_sandbox::WasmSandbox;
 # #[tokio::main]
 # async fn main() -> Result<(), Box<dyn std::error::Error>> {
-let result: String = wasm_sandbox::run_with_timeout(
-    "processor.py", "process", &"data", Duration::from_secs(30)
+let result: i32 = wasm_sandbox::run_with_timeout(
+    "calculator.rs", "add", &(5, 3), Duration::from_secs(30)
 ).await?;
 # Ok(())
 # }
@@ -191,14 +191,14 @@ Add this to your `Cargo.toml`:
 
 ```toml
 [dependencies]
-wasm-sandbox = "0.8"
+wasm-sandbox = "0.9"
 ```
 
 For all features including Wasmer runtime support:
 
 ```toml
 [dependencies]
-wasm-sandbox = { version = "0.8", features = ["all-runtimes"] }
+wasm-sandbox = { version = "0.9", features = ["all-runtimes"] }
 ```
 
 ## Architecture Overview

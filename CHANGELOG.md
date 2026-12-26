@@ -1,5 +1,9 @@
 # Changelog
 
+## [0.9.1] - 2026-12-26 (allocated by pm-assist; docs only)
+
+- Error-handling guide rewritten against the real errors; one example string changed.
+
 ## [0.9.0] - 2026-12-25 (allocated by pm-assist; BREAKING: pre-1.0 minor bump)
 
 - **Breaking:** `call_function`, `call` and `run` run the named export with typed arguments (`i32`, `i64`, `f32`, `f64`, passed as a tuple) and return its result; the result values and the error types returned change. On the Wasmtime backend, a name the module does not export returns `Error::NotFound`; a wrong argument count or type returns `Error::InvalidInput`; a trap returns `Error::WasmRuntime`. The Wasmer backend's JSON caller returns `Error::UnsupportedOperation`.

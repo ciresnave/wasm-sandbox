@@ -1,5 +1,12 @@
 # Changelog
 
+## [Unreleased] (version allocated by pm-assist at the gate; docs only)
+
+- The install instructions in the README and the guides name the current version (`0.9`).
+- The earlier wording (the README timeout example on "processor.py") was incorrect; it now uses a Rust source.
+- The earlier wording (the README dependency line "0.8") was incorrect; it now says "0.9".
+- In 0.9.1 the feature guide described the `component-model` and `streaming-apis` flags as capabilities; they enable nothing yet.
+
 ## [0.9.1] - 2026-12-26 (allocated by pm-assist; docs only)
 
 - Error-handling guide rewritten against the real errors; one example string changed.

@@ -50,7 +50,7 @@ Key capabilities:
 
 ## Using These Features
 
-Enable these features in your Cargo.toml:
+Enable these features in your Cargo.toml. Of the three flags, `component-model` and `streaming-apis` are declared feature flags that currently enable nothing (placeholders); `python-bindings` enables the `bindings` module:
 
 ```toml
 [dependencies]

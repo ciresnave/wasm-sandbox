@@ -6,7 +6,7 @@ A zero-hit symbol is an identifier in single backticks in a tracked Markdown fil
 
 Regenerate: `python tools/zero_hit_symbols.py` (reads files from `git ls-files`; it first checks that `WasmSandbox` is a hit and `ZzNoSuchSymbol` is not).
 
-Measured at origin/main e8513ab plus the doc fixes on this branch: 62 docs scanned, 92 code files, 224 distinct candidates, **35 zero-hit**. The list is a heuristic, not a verdict: some are deliberate mentions of an API that does not exist ("no `X`"), a sketch marked as not compiling, or another language's binding docs. Each is read before it is changed.
+Measured at origin/main c2cbdeb plus the doc fixes on this branch: 62 docs scanned, 94 code files, 245 distinct candidates, **37 zero-hit** (the two added since the earlier count, `WasmSandboxError` and `error_handler`, are names the error-handling guide says do not exist). The list is a heuristic, not a verdict: some are deliberate mentions of an API that does not exist ("no `X`"), a sketch marked as not compiling, or another language's binding docs. Each is read before it is changed.
 
 Triage so far (a rough script reading 25 lines of context above each mention, counted by symbol-file pair, so the groups overlap and do not sum to the list length): marked as a deliberate "does not exist" or "does not compile" note, unmarked, and partly marked. Fixed from the unmarked group: the resource-limits snippet in `examples/README.md` and the builder example in `docs/guides/MIGRATION.md`. Those two snippets are **not compiled yet**.
 
@@ -43,7 +43,9 @@ Triage so far (a rough script reading 25 lines of context above each mention, co
 | `TenantManager` | docs/guides/multi-tenant-isolation.md |
 | `TestBuilder` | docs/guides/development-tools.md |
 | `WasmError` | docs/guides/basic-usage.md, docs/guides/faq.md |
+| `WasmSandboxError` | docs/guides/error-handling.md |
 | `alert_callback` | docs/guides/resource-management.md |
+| `error_handler` | docs/guides/error-handling.md |
 | `hot_reload_enabled` | docs/guides/hot-reload.md |
 | `network_callback` | docs/guides/resource-management.md |
 | `with_memory_limit` | docs/guides/MIGRATION.md |

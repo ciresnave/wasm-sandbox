@@ -303,6 +303,21 @@ Baseline (unmutated) test time 126 s, auto limit 631 s. The six timeouts stay **
 - cargo-mutants, `--timeout 1800`, baseline 61 s test: **TIMEOUT again** (1 tested). Class: detected by hang, timeout 1800 s, baseline 61 s. Too slow a catch for CI.
 - Fast test: `send_gives_up_within_seconds_when_the_flag_never_becomes_writing_ready` (10 s deadline on a thread). Hand break, `&&` -> `||` at that line, file restored in `finally`, tracked tree clean after: unmutated source, exit 0; mutant, exit 101, that test FAILED by name ("send_to_guest must give up within 10 s"), 10.01 s. The other five timeouts (`:168` x2, `:219:62`, `:221` x2) are not rerun yet.
 
+### Run 17 timeout reruns, all six (evidence: cargo-mutants, `--jobs 1 --timeout 1800`, one ticket each, `memory_channel.rs` at cd7ec4e)
+
+6 listed, 0 caught, 0 missed, 0 unviable, **6 timeouts**. Baseline test time 61-72 s, so the 1800 s limit is at least 25x baseline. Class for each: detected by hang, timeout 1800 s.
+
+| mutant | baseline test | result |
+|---|---|---|
+| `:166:69` `&&` -> `||` | 61 s | TIMEOUT 1800 s |
+| `:168:21` `+=` -> `-=` | 72 s | TIMEOUT 1800 s |
+| `:168:21` `+=` -> `*=` | 62 s | TIMEOUT 1800 s |
+| `:219:62` `&&` -> `||` | 64 s | TIMEOUT 1800 s |
+| `:221:21` `+=` -> `-=` | 67 s | TIMEOUT 1800 s |
+| `:221:21` `+=` -> `*=` | 69 s | TIMEOUT 1800 s |
+
+Only `:166:69` has a fast assertion test (above); the other five still catch only by hanging, too slow for CI. Fast tests for them are not written.
+
 ## Run 18 (evidence: cargo-mutants): `src/utils/manifest.rs` at 66c9b2a (`-f`, `--jobs 1 --no-shuffle`)
 
 40 listed (`cargo mutants --list`, N>0 control), 40 tested: 36 caught, 2 missed, 2 unviable, 0 timeouts. Baseline 57 s test, auto limit 288 s. The run waited 15,934 s (4.4 h) for a mutation-run slot before starting; the run itself took 46 min.

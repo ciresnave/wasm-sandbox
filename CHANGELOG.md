@@ -6,6 +6,7 @@
 - The earlier wording (the README timeout example on "processor.py") was incorrect; it now uses a Rust source.
 - The earlier wording (the README dependency line "0.8") was incorrect; it now says "0.9".
 - In 0.9.1 the feature guide described the `component-model` and `streaming-apis` flags as capabilities; they enable nothing yet.
+- In 0.9.1 the docs said a PyPI package existed and described a complete Python API with asyncio; neither is the case.
 
 ## [0.9.1] - 2026-12-26 (allocated by pm-assist; docs only)
 

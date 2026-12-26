@@ -27,10 +27,10 @@ Use wasm-sandbox directly from Python with a native API that mirrors the Rust in
 
 Key capabilities:
 
-- Complete Python API matching the Rust API
+- A generated Python package (`src/bindings/python.rs`) whose classes mirror the builder: `WasmSandbox`, `SandboxBuilder`, `run`, `run_with_timeout`
 - Seamless type conversion between Python and WebAssembly
-- Asyncio support for non-blocking operations
-- Simple installation via pip: `pip install wasm-sandbox-py`
+- No asyncio support: the generator emits none
+- Not published on PyPI: the package is generated from source
 
 ## 📊 Streaming APIs for Large Data
 

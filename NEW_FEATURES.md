@@ -54,12 +54,12 @@ Enable these features in your Cargo.toml:
 
 ```toml
 [dependencies]
-wasm-sandbox = { version = "0.4.0", features = ["component-model", "python-bindings", "streaming-apis"] }
+wasm-sandbox = { version = "0.9", features = ["component-model", "python-bindings", "streaming-apis"] }
 ```
 
 Or individually as needed:
 
 ```toml
 [dependencies]
-wasm-sandbox = { version = "0.4.0", features = ["streaming-apis"] }
+wasm-sandbox = { version = "0.9", features = ["streaming-apis"] }
 ```

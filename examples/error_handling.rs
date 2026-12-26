@@ -11,7 +11,7 @@ fn classify(e: &Error) -> &'static str {
             "bad module: fix the wasm file, do not retry"
         }
         Error::FunctionCall { .. } | Error::WasmRuntime { .. } => "the guest failed: report it",
-        Error::NotFound { .. } => "unknown id: the instance or module is gone",
+        Error::NotFound { .. } => "unknown name: the instance, module or export is not there",
         Error::Timeout { .. } | Error::ResourceExhausted { .. } => "over a limit: back off",
         Error::SecurityViolation { .. } | Error::Capability { .. } => "denied: do not retry",
         _ => "other",

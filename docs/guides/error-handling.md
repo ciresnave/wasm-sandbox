@@ -47,7 +47,7 @@ fn classify(e: &Error) -> &'static str {
             "bad module: fix the wasm file, do not retry"
         }
         Error::FunctionCall { .. } | Error::WasmRuntime { .. } => "the guest failed: report it",
-        Error::NotFound { .. } => "unknown id: the instance or module is gone",
+        Error::NotFound { .. } => "unknown name: the instance, module or export is not there",
         Error::Timeout { .. } | Error::ResourceExhausted { .. } => "over a limit: back off",
         Error::SecurityViolation { .. } | Error::Capability { .. } => "denied: do not retry",
         _ => "other",
@@ -61,13 +61,13 @@ message spans several lines, with a source snippet, so printing it with `{}` giv
 
 ```text
 load garbage -> Module error: load failed - Failed to compile module: expected `(` ... [bad module: fix the wasm file, do not retry]
-missing function -> Failed to call function 'no_such_function': Function not found or not properly implemented [the guest failed: report it]
-removed instance -> Resource not found: instance '<uuid>' not found [unknown id: the instance or module is gone]
+missing function -> Resource not found: export 'no_such_function' not found [unknown name: the instance, module or export is not there]
+removed instance -> Resource not found: instance '<uuid>' not found [unknown name: the instance, module or export is not there]
 ```
 
 ## What to retry
 
-The crate retries nothing. A bad module, a denied capability or an unknown id fails the same way every time, so
+The crate retries nothing. A bad module, a denied capability or an unknown id or export name fails the same way every time, so
 retrying only wastes time. `Timeout` and `ResourceExhausted` may succeed with a larger limit or less load;
 decide that in your host, and see [Resource Management](resource-management.md) for the limit fields.
 

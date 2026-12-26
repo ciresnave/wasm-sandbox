@@ -268,6 +268,24 @@ fn receive_waits_then_times_out_when_nothing_is_ready() {
 }
 
 #[test]
+fn receive_gives_up_within_seconds_when_the_flag_never_becomes_ready() {
+    // Deadline-bounded so a wait loop that never ends (mutants :219:62 `&&` -> `||`,
+    // :221:21 `+=` -> `-=` / `*=`) fails by assertion, not by hanging. The same shape guards
+    // the send loop's `+=` (mutants :168:21) in the test above.
+    let r = rig();
+    set_flag(&r, WRITING_READY);
+    let channel = r.channel.clone();
+    let (tx, rx) = std::sync::mpsc::channel();
+    std::thread::spawn(move || {
+        let _ = tx.send(channel.receive_from_guest());
+    });
+    let res = rx
+        .recv_timeout(std::time::Duration::from_secs(10))
+        .expect("receive_from_guest must give up within 10 s");
+    assert!(is_comm(res, "Timeout waiting for message"));
+}
+
+#[test]
 fn receive_picks_up_a_message_that_becomes_ready_during_the_wait() {
     let r = rig();
     let data = r.data.clone();

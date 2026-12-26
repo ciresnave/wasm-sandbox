@@ -316,7 +316,17 @@ Baseline (unmutated) test time 126 s, auto limit 631 s. The six timeouts stay **
 | `:221:21` `+=` -> `-=` | 67 s | TIMEOUT 1800 s |
 | `:221:21` `+=` -> `*=` | 69 s | TIMEOUT 1800 s |
 
-Only `:166:69` has a fast assertion test (above); the other five still catch only by hanging, too slow for CI. Fast tests for them are not written.
+Fast tests for the other five (evidence: hand break, one mutant at a time, file restored in `finally`, `src` clean after): `send_gives_up_within_seconds_...` and the new `receive_gives_up_within_seconds_when_the_flag_never_becomes_ready` (10 s deadline on a thread). Unmutated: both pass, exit 0. Each mutant exits 101 with the named test FAILED in about 10 s:
+
+| mutant | test that failed |
+|---|---|
+| `:168:21` `+=` -> `-=` | `send_gives_up_within_seconds_when_the_flag_never_becomes_writing_ready` |
+| `:168:21` `+=` -> `*=` | same |
+| `:219:62` `&&` -> `||` | `receive_gives_up_within_seconds_when_the_flag_never_becomes_ready` |
+| `:221:21` `+=` -> `-=` | same |
+| `:221:21` `+=` -> `*=` | same |
+
+The other test passed in every row, so each mutant is caught by the test for its own loop.
 
 ## Run 18 (evidence: cargo-mutants): `src/utils/manifest.rs` at 66c9b2a (`-f`, `--jobs 1 --no-shuffle`)
 

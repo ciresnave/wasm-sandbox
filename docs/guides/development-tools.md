@@ -305,7 +305,7 @@ edition = "2021"
 crate-type = ["cdylib"]
 
 [dependencies]
-wasm-sandbox = "0.3.0"
+wasm-sandbox = "0.9"
 serde = { version = "1.0", features = ["derive"] }
 
 [package.metadata.wasm-sandbox]

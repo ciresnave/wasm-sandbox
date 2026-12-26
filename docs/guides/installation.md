@@ -11,7 +11,7 @@ Complete installation instructions for wasm-sandbox across different platforms a
 ```bash
 # Add to your Cargo.toml
 [dependencies]
-wasm-sandbox = "0.3"
+wasm-sandbox = "0.9"
 
 # Or install via cargo add
 cargo add wasm-sandbox
@@ -214,7 +214,7 @@ wasm-sandbox supports optional features that can be enabled in `Cargo.toml`:
 
 ```toml
 [dependencies]
-wasm-sandbox = { version = "0.3", features = [
+wasm-sandbox = { version = "0.9", features = [
     "wasmtime",         # Wasmtime runtime (default)
     "wasmer",           # Wasmer runtime support
     "streaming",        # Streaming data processing

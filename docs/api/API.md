@@ -183,7 +183,7 @@ The crate supports optional features:
 
 ```toml
 [dependencies]
-wasm-sandbox = { version = "0.1.0", features = ["all-runtimes"] }
+wasm-sandbox = { version = "0.9", features = ["all-runtimes"] }
 ```
 
 Available features:

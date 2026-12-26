@@ -298,6 +298,11 @@ Baseline (unmutated) test time 126 s, auto limit 631 s. The six timeouts stay **
 - `:166:80`, `:219:73` `<` -> `<=` on `retries`: reasoned, not proven. Both end in the same Timeout error; the mutant adds one 10 ms sleep, which only a flaky timing assertion could see.
 - `:301`, `:349` `register_host_function_*` -> `Ok(())`: reasoned, not proven. The `functions` map is written (`:314`, `:352`) and never read anywhere in the crate, so no public call can observe a registration. Stored, not read, and now documented as such (rustdoc on `lane/call-any-export` 35b020d: "registered functions are stored; the channel does not dispatch guest calls"); the dispatcher is its own tests-first ROADMAP row, decided by pm-ants 2026-12-24. These two misses go away when that dispatcher lands.
 
+### Run 17 timeout rerun: `:166:69` `&&` -> `||` (evidence: cargo-mutants, then hand break)
+
+- cargo-mutants, `--timeout 1800`, baseline 61 s test: **TIMEOUT again** (1 tested). Class: detected by hang, timeout 1800 s, baseline 61 s. Too slow a catch for CI.
+- Fast test: `send_gives_up_within_seconds_when_the_flag_never_becomes_writing_ready` (10 s deadline on a thread). Hand break, `&&` -> `||` at that line, file restored in `finally`, tracked tree clean after: unmutated source, exit 0; mutant, exit 101, that test FAILED by name ("send_to_guest must give up within 10 s"), 10.01 s. The other five timeouts (`:168` x2, `:219:62`, `:221` x2) are not rerun yet.
+
 ## Run 18 (evidence: cargo-mutants): `src/utils/manifest.rs` at 66c9b2a (`-f`, `--jobs 1 --no-shuffle`)
 
 40 listed (`cargo mutants --list`, N>0 control), 40 tested: 36 caught, 2 missed, 2 unviable, 0 timeouts. Baseline 57 s test, auto limit 288 s. The run waited 15,934 s (4.4 h) for a mutation-run slot before starting; the run itself took 46 min.

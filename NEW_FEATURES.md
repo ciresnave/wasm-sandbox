@@ -13,7 +13,7 @@ The WebAssembly Component Model represents the next evolution of WebAssembly, fo
 Key capabilities:
 
 - Rich interface types beyond basic WebAssembly types
-- Composition of components with clean interfaces
+- Components load and run through the `wasmtime::component` `Linker` (`src/runtime/component.rs`); composing several components is not tested
 - Multi-language support with interface-first design
 - Enhanced security through interface-based access controls
 
@@ -44,8 +44,8 @@ Key capabilities:
 
 - Memory-efficient processing of large datasets
 - Both memory and file-based streaming channels
-- Zero-copy optimization where possible
-- Transformation pipelines with minimal overhead
+- Zero-copy: not tested (no test or code names it)
+- `StreamTransformer` converts a byte stream to a text stream or a JSON stream, and objects to a JSON byte stream (`src/communication/streaming.rs`); there is no pipeline type, and the overhead is not measured, and these functions are not tested
 - Built-in backpressure handling
 
 ## Using These Features

@@ -84,7 +84,10 @@ fn garbage_is_a_configuration_error_naming_the_manifest() {
             suggestion,
             field,
         }) => {
-            assert!(message.starts_with("Failed to parse manifest:"), "{message}");
+            assert!(
+                message.starts_with("Failed to parse manifest:"),
+                "{message}"
+            );
             assert_eq!(
                 suggestion.as_deref(),
                 Some("Check manifest syntax - supports both TOML and JSON")
@@ -331,7 +334,10 @@ fn filesystem_dirs_and_flags_are_carried_over() {
         "[capabilities.filesystem]\nreadable_dirs = [\"/r1\", \"/r2\"]\nwritable_dirs = [\"/w\"]\nallow_create = true\nallow_delete = true\n",
     );
     let fs = m.to_capabilities().unwrap().filesystem;
-    assert_eq!(fs.readable_dirs, [PathBuf::from("/r1"), PathBuf::from("/r2")]);
+    assert_eq!(
+        fs.readable_dirs,
+        [PathBuf::from("/r1"), PathBuf::from("/r2")]
+    );
     assert_eq!(fs.writable_dirs, [PathBuf::from("/w")]);
     assert!(fs.allow_create);
     assert!(fs.allow_delete);
@@ -502,7 +508,10 @@ fn default_manifest_capabilities_are_the_locked_down_set() {
 #[test]
 fn custom_capabilities_in_the_manifest_are_not_carried_over() {
     let m = manifest("[capabilities.custom]\nfoo = \"bar\"\n");
-    assert_eq!(m.capabilities.custom.get("foo").map(String::as_str), Some("bar"));
+    assert_eq!(
+        m.capabilities.custom.get("foo").map(String::as_str),
+        Some("bar")
+    );
     assert!(m.to_capabilities().unwrap().custom.is_empty());
 }
 

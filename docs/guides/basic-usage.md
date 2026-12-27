@@ -227,6 +227,8 @@ async fn safe_call(sandbox: &WasmSandbox, input: &str) -> Result<String> {
 
 ### Comprehensive Error Recovery
 
+> **Does not compile as written:** this example uses `WasmError`, which is not a type in the crate (the crate's error type is `Error`); it also calls methods such as `self.sandbox.reset()` that I did not check. Treat it as a sketch; see [Error Handling](error-handling.md) for the real error type.
+
 ```rust
 use std::sync::Arc;
 use std::sync::atomic::{AtomicU32, Ordering};

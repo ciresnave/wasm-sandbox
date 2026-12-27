@@ -1,37 +1,12 @@
 # Python Bindings
 
-📖 **[← Back to Documentation](../../README.md)** | 🏠 **[← Main README](../../../README.md)** | 🐍 **[PyPI Package](https://pypi.org/project/wasm-sandbox-py/)**
+📖 **[← Back to Documentation](../../README.md)** | 🏠 **[← Main README](../../../README.md)**
 
-Native Python bindings for wasm-sandbox, enabling secure WebAssembly execution in Python applications with full asyncio support.
+Python bindings for wasm-sandbox: a Python package that `src/bindings/python.rs` generates when the crate is built with the `python-bindings` feature.
 
 ## Installation
 
-### Using pip
-
-```bash
-# Install from PyPI
-pip install wasm-sandbox-py
-
-# Install with async extras
-pip install wasm-sandbox-py[async]
-
-# Install with all extras
-pip install wasm-sandbox-py[async,numpy,pandas]
-```
-
-### Using conda
-
-```bash
-conda install -c conda-forge wasm-sandbox-py
-```
-
-### From Source
-
-```bash
-git clone https://github.com/your-org/wasm-sandbox-py
-cd wasm-sandbox-py
-pip install -e .
-```
+> **Status.** No `wasm-sandbox-py` package is published on PyPI or conda-forge, and the repository named in the old instructions does not exist. The Python package is generated from source by `src/bindings/python.rs`. That generator uses no pyo3 and emits no asyncio code, and the generated package calls a native library (`_native`) that this crate does not build. The asyncio examples, the `async`, `numpy`, `pandas` and `jupyter` extras and the other examples below describe a design: they have not been checked against the generated code, and the generated package has not been run or tested against a build. Of the names this README uses, `SecurityPolicy`, `SandboxPool`, `call_with_timeout`, `call_batch` and `get_resource_stats` do not appear in the generator at all (control: `WasmSandbox`, `SandboxBuilder`, `run`, `run_with_timeout`, `Capabilities` and `ResourceLimits` do).
 
 ## Quick Start
 
@@ -505,7 +480,7 @@ asyncio.run(process_dataframe())
 
 ```python
 # Install in Jupyter
-!pip install wasm-sandbox-py[jupyter]
+# (no published package; see Installation above)
 
 # Import and setup
 from wasm_sandbox.jupyter import WasmSandboxMagic

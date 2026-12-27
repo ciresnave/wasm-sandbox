@@ -316,6 +316,8 @@ Application wrappers provide higher-level abstractions for common use cases. To 
 
 ### Step 1: Create a new module file
 
+> **Does not compile as written:** this example imports names that do not exist in the crate: `SecurityPolicy` -> `Capabilities`. Treat it as a sketch; see [Security Configuration](security-config.md) and the [API reference](https://docs.rs/wasm-sandbox) for the real API.
+
 ```rust
 // src/wrappers/custom_wrapper.rs
 

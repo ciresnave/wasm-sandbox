@@ -23,7 +23,7 @@ Add wasm-sandbox to your `Cargo.toml`:
 
 ```toml
 [dependencies]
-wasm-sandbox = "0.3.0"
+wasm-sandbox = "0.9"
 tokio = { version = "1.0", features = ["full"] }
 serde = { version = "1.0", features = ["derive"] }
 serde_json = "1.0"

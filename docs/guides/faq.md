@@ -540,6 +540,8 @@ match sandbox.try_call::<(), Option<String>>("optional_function", ()).await? {
 
 **A:** Performance optimization checklist:
 
+> **Does not compile as written:** this sketch uses names that do not exist in the crate: `jit_enabled`, `SandboxPool`, `Profiler`, `ProfileConfig` and a `.profiler(..)` builder method. Treat it as a list of ideas, not code; see the [performance guide](performance.md) and the [API reference](https://docs.rs/wasm-sandbox) for the real API.
+
 ```rust
 // 1. Enable optimizations
 let sandbox = WasmSandbox::builder()

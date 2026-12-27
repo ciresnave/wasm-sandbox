@@ -656,6 +656,8 @@ cargo bench -- --save-baseline before
 
 #### Unit Tests
 
+> **Does not compile as written:** this example imports names that do not exist in the crate: `SecurityPolicy` -> `Capabilities`. Treat it as a sketch; see [Security Configuration](security-config.md) and the [API reference](https://docs.rs/wasm-sandbox) for the real API.
+
 ```rust
 // src/runtime/wasmtime.rs
 #[cfg(test)]

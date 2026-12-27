@@ -175,6 +175,8 @@ impl TenantManager {
 
 ## Resource Isolation
 
+Same as above: an illustrative design sketch. `ResourceAllocator` is not a crate type.
+
 ```rust
 pub struct ResourceAllocator {
     total_resources: SystemResources,

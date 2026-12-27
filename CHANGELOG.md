@@ -2,12 +2,12 @@
 
 ## [Unreleased]
 
-- In 0.9.1 the basic-usage guide showed `SecurityPolicy` examples without saying that the crate has no `SecurityPolicy`; that was incorrect; the guide now labels each such example and names `Capabilities`.
-- In 0.9.1 the cli-tools guide showed `SecurityPolicy` examples without saying that the crate has no `SecurityPolicy`; that was incorrect; the guide now labels each such example and names `Capabilities`.
-- In 0.9.1 the development-setup guide showed `SecurityPolicy` examples without saying that the crate has no `SecurityPolicy`; that was incorrect; the guide now labels each such example and names `Capabilities`.
-- In 0.9.1 the extending guide showed `SecurityPolicy` examples without saying that the crate has no `SecurityPolicy`; that was incorrect; the guide now labels each such example and names `Capabilities`.
-- In 0.9.1 the http-servers guide showed `SecurityPolicy` examples without saying that the crate has no `SecurityPolicy`; that was incorrect; the guide now labels each such example and names `Capabilities`.
-- In 0.9.1 the mcp-servers guide showed `SecurityPolicy` examples without saying that the crate has no `SecurityPolicy`; that was incorrect; the guide now labels each such example and names `Capabilities`.
+- In 0.9.1, the examples in the basic-usage guide that use `SecurityPolicy` did not compile: the type does not exist (`Capabilities` is the real one); this version labels each such example.
+- In 0.9.1, the examples in the cli-tools guide that use `SecurityPolicy` did not compile: the type does not exist (`Capabilities` is the real one); this version labels each such example.
+- In 0.9.1, the examples in the development-setup guide that use `SecurityPolicy` did not compile: the type does not exist (`Capabilities` is the real one); this version labels each such example.
+- In 0.9.1, the examples in the extending guide that use `SecurityPolicy` did not compile: the type does not exist (`Capabilities` is the real one); this version labels each such example.
+- In 0.9.1, the examples in the http-servers guide that use `SecurityPolicy` did not compile: the type does not exist (`Capabilities` is the real one); this version labels each such example.
+- In 0.9.1, the examples in the mcp-servers guide that use `SecurityPolicy` did not compile: the type does not exist (`Capabilities` is the real one); this version labels each such example.
 
 ## [0.9.3] - 2026-12-28 (allocated by pm-assist; tests and docs only)
 

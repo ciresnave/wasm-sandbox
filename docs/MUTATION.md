@@ -335,6 +335,47 @@ The other test passed in every row, so each mutant is caught by the test for its
 40 listed (`cargo mutants --list`, N>0 control), 40 tested: 36 caught, 2 missed, 2 unviable, 0 timeouts. Baseline 57 s test, auto limit 288 s. The run waited 15,934 s (4.4 h) for a mutation-run slot before starting; the run itself took 46 min.
 - `:531:17` delete match arm `"readonly"` in `to_capabilities`, `:537:17` delete match arm `"pseudo"`: reasoned, not proven equivalent. The `_` fallback arm returns the same value (`ReadOnly` / `PseudoOnly`), so the arm only documents the spelling.
 
+## Run 19: `src/runtime/wasmtime.rs`, after the call-API change (base 336fa54)
+
+Command: `WASM_SANDBOX_SKIP_RUST_COMPILE=1 CARGO_TARGET_DIR=target-mut python C:/Projects/tools/build-slot.py -- cargo mutants -f src/runtime/wasmtime.rs --jobs 1 --no-shuffle --output mutants-wt`, run on `lane/mutation-driver-1226` (c4bb8ea). List control: `--list` printed 82 mutants; the run tested 82 in 2 h.
+
+Result: 36 caught, 30 missed, 16 unviable, 0 timeouts (36 + 30 + 16 = 82).
+
+Missed, by name (from `mutants.out/missed.txt`, 30 lines):
+
+- `src/runtime/wasmtime.rs:71:9: replace <impl WasmModule for WasmtimeModule>::name -> Option<&str> with None`
+- `src/runtime/wasmtime.rs:71:9: replace <impl WasmModule for WasmtimeModule>::name -> Option<&str> with Some("")`
+- `src/runtime/wasmtime.rs:71:9: replace <impl WasmModule for WasmtimeModule>::name -> Option<&str> with Some("xyzzy")`
+- `src/runtime/wasmtime.rs:75:9: replace <impl WasmModule for WasmtimeModule>::size -> usize with 1`
+- `src/runtime/wasmtime.rs:79:9: replace <impl WasmModule for WasmtimeModule>::exports -> Vec<String> with vec![]`
+- `src/runtime/wasmtime.rs:79:9: replace <impl WasmModule for WasmtimeModule>::exports -> Vec<String> with vec![String::new()]`
+- `src/runtime/wasmtime.rs:79:9: replace <impl WasmModule for WasmtimeModule>::exports -> Vec<String> with vec!["xyzzy".into()]`
+- `src/runtime/wasmtime.rs:148:9: replace WasmtimeInstance::get_memory -> Option<Memory> with None`
+- `src/runtime/wasmtime.rs:172:9: replace <impl WasmFunctionCaller for WasmtimeFunctionCaller>::call_function_json -> Result<String> with Ok(String::new())`
+- `src/runtime/wasmtime.rs:172:9: replace <impl WasmFunctionCaller for WasmtimeFunctionCaller>::call_function_json -> Result<String> with Ok("xyzzy".into())`
+- `src/runtime/wasmtime.rs:184:9: replace <impl WasmFunctionCaller for WasmtimeFunctionCaller>::call_function_msgpack -> Result<Vec<u8>> with Ok(vec![])`
+- `src/runtime/wasmtime.rs:184:9: replace <impl WasmFunctionCaller for WasmtimeFunctionCaller>::call_function_msgpack -> Result<Vec<u8>> with Ok(vec![0])`
+- `src/runtime/wasmtime.rs:184:9: replace <impl WasmFunctionCaller for WasmtimeFunctionCaller>::call_function_msgpack -> Result<Vec<u8>> with Ok(vec![1])`
+- `src/runtime/wasmtime.rs:356:9: replace <impl WasmFunctionCallerAsync for WasmtimeFunctionCaller>::call_function_json_async -> Result<String> with Ok(String::new())`
+- `src/runtime/wasmtime.rs:356:9: replace <impl WasmFunctionCallerAsync for WasmtimeFunctionCaller>::call_function_json_async -> Result<String> with Ok("xyzzy".into())`
+- `src/runtime/wasmtime.rs:366:9: replace <impl WasmFunctionCallerAsync for WasmtimeFunctionCaller>::call_function_msgpack_async -> Result<Vec<u8>> with Ok(vec![])`
+- `src/runtime/wasmtime.rs:366:9: replace <impl WasmFunctionCallerAsync for WasmtimeFunctionCaller>::call_function_msgpack_async -> Result<Vec<u8>> with Ok(vec![1])`
+- `src/runtime/wasmtime.rs:376:9: replace <impl WasmInstance for WasmtimeInstance>::memory_usage -> usize with 0`
+- `src/runtime/wasmtime.rs:376:9: replace <impl WasmInstance for WasmtimeInstance>::memory_usage -> usize with 1`
+- `src/runtime/wasmtime.rs:387:9: replace <impl WasmInstance for WasmtimeInstance>::fuel_usage -> Option<u64> with Some(0)`
+- `src/runtime/wasmtime.rs:387:9: replace <impl WasmInstance for WasmtimeInstance>::fuel_usage -> Option<u64> with Some(1)`
+- `src/runtime/wasmtime.rs:411:9: replace <impl WasmInstance for WasmtimeInstance>::memory_size -> usize with 0`
+- `src/runtime/wasmtime.rs:411:9: replace <impl WasmInstance for WasmtimeInstance>::memory_size -> usize with 1`
+- `src/runtime/wasmtime.rs:548:65: replace == with != in preopen_plan`
+- `src/runtime/wasmtime.rs:549:22: replace == with != in preopen_plan`
+- `src/runtime/wasmtime.rs:694:38: delete ! in WasmtimeRuntime::create_instance_inner`
+- `src/runtime/wasmtime.rs:789:38: replace += with *= in WasmtimeRuntime::create_instance_inner`
+- `src/runtime/wasmtime.rs:799:9: replace <impl WasmRuntime for WasmtimeRuntime>::initialize -> Result<()> with Ok(())`
+- `src/runtime/wasmtime.rs:870:9: replace <impl WasmRuntime for WasmtimeRuntime>::get_module_ids -> Vec<ModuleId> with vec![]`
+- `src/runtime/wasmtime.rs:870:9: replace <impl WasmRuntime for WasmtimeRuntime>::get_module_ids -> Vec<ModuleId> with vec![Default::default()]`
+
+Killers for these are in `tests/wasmtime_runtime_test.rs` and the `tests` module at the end of `src/runtime/wasmtime.rs`. Status of each killer is in the table below once its rerun has finished.
+
 ## Not yet run
 
 Every other file under `src/`.

@@ -374,7 +374,9 @@ Missed, by name (from `mutants.out/missed.txt`, 30 lines):
 - `src/runtime/wasmtime.rs:870:9: replace <impl WasmRuntime for WasmtimeRuntime>::get_module_ids -> Vec<ModuleId> with vec![]`
 - `src/runtime/wasmtime.rs:870:9: replace <impl WasmRuntime for WasmtimeRuntime>::get_module_ids -> Vec<ModuleId> with vec![Default::default()]`
 
-Killers for these are in `tests/wasmtime_runtime_test.rs` and the `tests` module at the end of `src/runtime/wasmtime.rs`. Status of each killer is in the table below once its rerun has finished.
+Rerun with the killers (`tests/wasmtime_runtime_test.rs`, 12 tests, and the `tests` module at the end of `src/runtime/wasmtime.rs`, 3 tests), same command with `--output mutants-kill`, at 3a5a3b5: **82 tested in 2 h: 65 caught, 1 missed, 16 unviable, 0 timeouts** (65 + 1 + 16 = 82). Of the 30 missed above, 29 are now caught (36 + 29 = 65).
+
+Still missed: `src/runtime/wasmtime.rs:71:9: replace <impl WasmModule for WasmtimeModule>::name -> Option<&str> with None`. Equivalent, reasoned, not proven: the `name` field is assigned only `None` (line 52) and copied by clones (line 85), and its only read is `name()` at line 71, so the mutant returns what the original returns. The other two `name()` mutants (`Some("")`, `Some("xyzzy")`) are caught by `a_loaded_module_reports_its_size_exports_and_no_name`.
 
 ## Not yet run
 

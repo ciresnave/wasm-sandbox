@@ -199,7 +199,10 @@ fn a_denylist_hides_only_the_named_variable() {
     // SAFETY: set before any thread of this test reads it; no other test in this file uses it.
     unsafe { std::env::set_var(VAR, "1") };
     let all = std::env::vars().count() as i32;
-    assert_eq!(guest_env_count(EnvironmentCapability::Denylist(vec![])), all);
+    assert_eq!(
+        guest_env_count(EnvironmentCapability::Denylist(vec![])),
+        all
+    );
     assert_eq!(
         guest_env_count(EnvironmentCapability::Denylist(vec![VAR.to_string()])),
         all - 1

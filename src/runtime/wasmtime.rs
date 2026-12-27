@@ -902,7 +902,10 @@ mod tests {
     fn different_directories_are_mounted_separately_with_their_own_permissions() {
         assert_eq!(
             preopen_plan(&fs(&["a"], &["b"])),
-            vec![entry("a", FsPerms::ReadOnly), entry("b", FsPerms::ReadWrite)]
+            vec![
+                entry("a", FsPerms::ReadOnly),
+                entry("b", FsPerms::ReadWrite)
+            ]
         );
     }
 

@@ -1,5 +1,14 @@
 # Changelog
 
+## [Unreleased]
+
+- In 0.9.1 the basic-usage guide showed `SecurityPolicy` examples without saying that the crate has no `SecurityPolicy`; that was incorrect; the guide now labels each such example and names `Capabilities`.
+- In 0.9.1 the cli-tools guide showed `SecurityPolicy` examples without saying that the crate has no `SecurityPolicy`; that was incorrect; the guide now labels each such example and names `Capabilities`.
+- In 0.9.1 the development-setup guide showed `SecurityPolicy` examples without saying that the crate has no `SecurityPolicy`; that was incorrect; the guide now labels each such example and names `Capabilities`.
+- In 0.9.1 the extending guide showed `SecurityPolicy` examples without saying that the crate has no `SecurityPolicy`; that was incorrect; the guide now labels each such example and names `Capabilities`.
+- In 0.9.1 the http-servers guide showed `SecurityPolicy` examples without saying that the crate has no `SecurityPolicy`; that was incorrect; the guide now labels each such example and names `Capabilities`.
+- In 0.9.1 the mcp-servers guide showed `SecurityPolicy` examples without saying that the crate has no `SecurityPolicy`; that was incorrect; the guide now labels each such example and names `Capabilities`.
+
 ## [0.9.3] - 2026-12-28 (allocated by pm-assist; tests and docs only)
 
 - In 0.9.1 the Python bindings page described classes and methods the crate does not have (`SandboxPool`, `call_with_timeout`, `call_batch`, `call_with_audit`, `get_resource_stats`, `allow_network_access`, `from_file`, `from_bytes` and `security_policy`); that was incorrect; the page now marks itself a design sketch.

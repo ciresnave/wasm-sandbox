@@ -369,6 +369,8 @@ async fn register_default_resources(server: &WasmMcpServer) -> Result<(), Box<dy
 
 ### Dynamic Tool Registration
 
+> **Does not compile as written:** this example imports names that do not exist in the crate: `SecurityPolicy` -> `Capabilities`. Treat it as a sketch; see [Security Configuration](security-config.md) and the [API reference](https://docs.rs/wasm-sandbox) for the real API.
+
 ```rust
 pub struct DynamicMcpServer {
     server: WasmMcpServer,
@@ -562,6 +564,8 @@ struct ToolMetadata {
 ```
 
 ### Context-Aware Tool Execution
+
+> **Does not compile as written:** this example imports names that do not exist in the crate: `SecurityPolicy` -> `Capabilities`. Treat it as a sketch; see [Security Configuration](security-config.md) and the [API reference](https://docs.rs/wasm-sandbox) for the real API.
 
 ```rust
 pub struct ContextAwareMcp {

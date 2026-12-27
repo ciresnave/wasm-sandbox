@@ -1,6 +1,6 @@
 # Changelog
 
-## [Unreleased] (version allocated by pm-assist at the gate; docs only)
+## [0.9.2] - 2026-12-27 (allocated by pm-assist; docs only)
 
 - The install instructions in the README and the guides name the current version (`0.9`).
 - The earlier wording (the README timeout example on "processor.py") was incorrect; it now uses a Rust source.

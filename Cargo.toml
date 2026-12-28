@@ -82,9 +82,7 @@ default = ["wasmtime-runtime"]
 wasmtime-runtime = []
 wasmer-runtime = ["wasmer", "wasmer-wasix"]
 all-runtimes = ["wasmtime-runtime", "wasmer-runtime"]
-component-model = []
 python-bindings = []
-streaming-apis = []
 
 [[bench]]
 name = "communication"

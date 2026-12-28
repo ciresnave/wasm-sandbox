@@ -210,38 +210,21 @@ RUST_LOG = "debug"
 
 ## Feature Flags
 
-wasm-sandbox supports optional features that can be enabled in `Cargo.toml`:
+The crate's features, as declared in `Cargo.toml`:
 
 ```toml
 [dependencies]
-wasm-sandbox = { version = "0.9", features = [
-    "wasmtime",         # Wasmtime runtime (default)
-    "wasmer",           # Wasmer runtime support
-    "streaming",        # Streaming data processing
-    "async-traits",     # Async trait support
-    "serde-json",       # JSON serialization
-    "monitoring",       # Resource monitoring
-    "audit",            # Security auditing
-    "jit",              # Just-in-time compilation
-    "component-model",  # WebAssembly Component Model
-    "multi-tenant",     # Multi-tenant isolation
-] }
+wasm-sandbox = { version = "0.9", features = ["all-runtimes"] }
 ```
 
-### Feature Descriptions
+| Feature | What it enables |
+|---------|-----------------|
+| `wasmtime-runtime` | The Wasmtime runtime (default) |
+| `wasmer-runtime` | The Wasmer runtime (not built on Windows) |
+| `all-runtimes` | Both of the above |
+| `python-bindings` | The `bindings` module |
 
-| Feature | Description | Size Impact |
-|---------|-------------|-------------|
-| `wasmtime` | Wasmtime runtime backend (default) | +2.5MB |
-| `wasmer` | Wasmer runtime backend | +3.1MB |
-| `streaming` | Streaming data processing APIs | +0.1MB |
-| `async-traits` | Async trait implementations | +0.05MB |
-| `serde-json` | JSON serialization support | +0.3MB |
-| `monitoring` | Resource usage monitoring | +0.2MB |
-| `audit` | Security audit logging | +0.1MB |
-| `jit` | JIT compilation optimizations | +0.5MB |
-| `component-model` | WASM Component Model support | +1.2MB |
-| `multi-tenant` | Multi-tenant isolation features | +0.3MB |
+The component model and the streaming APIs are always built; they need no feature.
 
 ## WebAssembly Toolchain Setup
 

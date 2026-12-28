@@ -8,7 +8,7 @@ The WebAssembly Component Model represents the next evolution of WebAssembly, fo
 
 - **Full Documentation**: [Component Model Guide](./docs/guides/COMPONENT_MODEL.md)
 - **Example**: [component_model.rs](./examples/component_model.rs)
-- **Feature Flag**: `component-model`
+- **Feature Flag**: none; always built
 
 Key capabilities:
 
@@ -38,7 +38,7 @@ Process datasets larger than available memory with efficient streaming interface
 
 - **Full Documentation**: [Streaming APIs Guide](./docs/guides/STREAMING_APIS.md)
 - **Example**: [streaming_data.rs](./examples/streaming_data.rs)
-- **Feature Flag**: `streaming-apis`
+- **Feature Flag**: none; always built
 
 Key capabilities:
 
@@ -50,16 +50,9 @@ Key capabilities:
 
 ## Using These Features
 
-Enable these features in your Cargo.toml. Of the three flags, `component-model` and `streaming-apis` are declared feature flags that currently enable nothing (placeholders); `python-bindings` enables the `bindings` module:
+The component model and the streaming APIs need no feature. `python-bindings` enables the `bindings` module:
 
 ```toml
 [dependencies]
-wasm-sandbox = { version = "0.9", features = ["component-model", "python-bindings", "streaming-apis"] }
-```
-
-Or individually as needed:
-
-```toml
-[dependencies]
-wasm-sandbox = { version = "0.9", features = ["streaming-apis"] }
+wasm-sandbox = { version = "0.9", features = ["python-bindings"] }
 ```

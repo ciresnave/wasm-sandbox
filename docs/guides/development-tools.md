@@ -374,7 +374,7 @@ fn main() {
 
 ## Testing Framework
 
-> **Does not compile as written:** this example imports names that do not exist in the crate: `TestBuilder` (no equivalent; planned or illustrative). Treat it as a sketch; see [Security Configuration](security-config.md) and the [API reference](https://docs.rs/wasm-sandbox) for the real API.
+> **Does not compile as written:** this example imports names that do not exist in the crate: `SandboxTest`, `TestBuilder`. Treat it as a sketch; see [Security Configuration](security-config.md) and the [API reference](https://docs.rs/wasm-sandbox) for the real API.
 
 ```rust
 use wasm_sandbox::testing::{SandboxTest, TestBuilder};

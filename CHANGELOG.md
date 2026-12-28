@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+- In 0.9.3, further guide and design-document examples imported names the crate does not have and were unlabeled or only partly labeled; each now carries a note naming them.
 - Dependencies: tokio 1.55.0, thiserror 2.0.24, uuid 1.30.0, wasmtime and wasmtime-wasi 52.0.1.
 - Removed `src/communication/memory_fixed.rs`, which was never compiled.
 - Tests for the Wasmtime backend and mutation-testing records; no library behaviour change.

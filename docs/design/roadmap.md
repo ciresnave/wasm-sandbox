@@ -54,6 +54,8 @@ wasm-sandbox aims to become the de facto standard for secure WebAssembly executi
 
 **Priority: High** | **Estimated Effort: 8 weeks**
 
+> **Does not compile as written:** this example imports names that do not exist in the crate: `ComponentBuilder`. Treat it as a sketch; see [Security Configuration](../guides/security-config.md) and the [API reference](https://docs.rs/wasm-sandbox) for the real API.
+
 ```rust
 // Component Model API (proposed)
 use wasm_sandbox::component::{ComponentBuilder, Interface};

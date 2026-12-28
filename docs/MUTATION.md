@@ -247,6 +247,94 @@ This settles the `:901`/`:917` `delete !` mutants of runs 9 and 10 (the cargo ex
 - `166:9: replace InstanceConfigBuilder::network_deny_all -> Self with Default::default()`
 - `195:9: replace InstanceConfigBuilder::network_max_connections -> Self with Default::default()`
 
+## Runs 14-16 (evidence: cargo-mutants): the tests-first files (`-f <file>`, `--jobs 1 --no-shuffle`, detached trees at the heads named)
+
+| Run | File | Head | Baseline missed | Result now |
+|---|---|---|---|---|
+| 14 | `src/security/capabilities.rs` | 476cc73 | 103 | 105 tested: 102 caught, 1 missed, 2 unviable |
+| 15 | `src/security/resource_limits.rs` | 9b0bd75 | 111 | 130 tested: 111 caught, 7 missed, 12 unviable |
+| 16 | `src/streaming.rs` | ea7252c | 102 | 23 tested: 8 caught, 1 missed, 14 unviable |
+
+Missed, by name:
+- `capabilities.rs:670:13` delete match arm `"process" | "proc"` in `CapabilityManager::verify`
+- `resource_limits.rs:115:23` `>` -> `>=` in `MemoryResourceTracker::update`
+- `resource_limits.rs:140:9` `MemoryResourceTracker::reset_peak` -> `()`
+- `resource_limits.rs:212:26` `>` -> `>=` in `CpuResourceTracker::check_time_limit`
+- `resource_limits.rs:273:27` `>` -> `>=` in `CpuResourceTracker::apply_throttling`
+- `resource_limits.rs:275:42` `-` -> `+` in `CpuResourceTracker::apply_throttling`
+- `resource_limits.rs:531:20` and `:542:26` `>` -> `>=` in `TimeResourceTracker::check_limits`
+- `streaming.rs:295:9` `StreamingConfigExt::builder` -> `Default::default()`
+
+Not yet analysed: which of these are equivalent or wall-clock-dependent (the `>`/`>=` ones on time limits likely are, as in run 1), and which need a test. The baseline counts above are from the earlier driver run, whose method differs (all 37 files in one run), so the drop is indicative, not a like-for-like delta.
+
+## Hand breaks (evidence: hand break, not cargo-mutants) for `tests/manifest_test.rs`, before the manifest cargo-mutants run
+
+Five one-line breaks of `src/utils/manifest.rs`, each run against `cargo test --test manifest_test` with the file restored and `git status` clean before and after. Each fails named tests (all 39 pass unbroken):
+- `:369` `parts.len() != 2` -> `== 2`: `network_allowed_hosts_single_port_and_range`, `network_allowed_hosts_rejects_malformed_specs`
+- `:581` `"K" | "KB" => 1024` -> `1000`: `file_size_accepts_fractions_spaces_case_and_surrounding_whitespace`, `file_size_units_use_powers_of_1024`
+- `:514` `.is_empty()` -> `.is_empty() == false`: `process_allowed_with_commands_is_that_list`, `process_allowed_without_a_command_list_is_full`
+- `:533` fallback `ReadOnly` -> `Full`: `time_modes_and_the_read_only_fallback`
+- `:561` `c == '.'` -> `c == ','`: `file_size_accepts_fractions_spaces_case_and_surrounding_whitespace`
+
+### Hand break (evidence: hand break) for the one missed capabilities mutant
+
+`capabilities.rs:670` delete the `"process" | "proc"` arm in `CapabilityManager::verify`, against `cargo test --test capability_verifiers_test` at the head with the arm pinned (cd7ec4e and later): fails `manager_routes_each_domain_and_its_alias_to_the_right_verifier`. File restored, `git status src` clean before and after. A cargo-mutants rerun of this one is not done.
+
+## Run 17 (evidence: cargo-mutants): `src/communication/memory_channel.rs` at cd7ec4e (`-f`, `--jobs 1 --no-shuffle`)
+
+46 listed (`cargo mutants --list`, N>0 control), 46 tested: 32 caught, 7 missed, 1 unviable, 6 timed out (auto limit about 630 s test; **timeouts unconfirmed until a longer-limit rerun**: all six are in the send/receive copy loops, where a mutant likely never terminates, so likely caught, not proven).
+
+Missed, by name (not yet classified, no test or reason line yet):
+- `:116:13`, `:118:13`, `:119:13` delete match arm 2 / 4 / 5 in `MemoryChannel::get_control_flag`
+- `:166:80` `<` -> `<=` in `send_to_guest`; `:219:73` `<` -> `<=` in `receive_from_guest`
+- `:301:9` `register_host_function_json` -> `Ok(())`; `:349:9` `register_host_function_msgpack` -> `Ok(())`
+
+Timed out: `:166:69` `&&` -> `||`; `:168:21` `+=` -> `-=` and `*=`; `:219:62` `&&` -> `||`; `:221:21` `+=` -> `-=` and `*=`.
+
+### Run 17 follow-up: the seven misses classified
+
+Baseline (unmutated) test time 126 s, auto limit 631 s. The six timeouts stay **unconfirmed** until a longer-limit single rerun of each (queued after these).
+- `:116`, `:118`, `:119` (evidence: hand break): new test `send_waits_out_each_valid_flag_that_is_not_writing_ready_instead_of_calling_it_invalid`. Unbroken: passes. Deleting each arm in turn fails exactly that test; file restored, `git status src` clean before and after.
+- `:166:80`, `:219:73` `<` -> `<=` on `retries`: reasoned, not proven. Both end in the same Timeout error; the mutant adds one 10 ms sleep, which only a flaky timing assertion could see.
+- `:301`, `:349` `register_host_function_*` -> `Ok(())`: reasoned, not proven. The `functions` map is written (`:314`, `:352`) and never read anywhere in the crate, so no public call can observe a registration. Stored, not read, and now documented as such (rustdoc on `lane/call-any-export` 35b020d: "registered functions are stored; the channel does not dispatch guest calls"); the dispatcher is its own tests-first ROADMAP row, decided by pm-ants 2026-12-24. These two misses go away when that dispatcher lands.
+
+### Run 17 timeout rerun: `:166:69` `&&` -> `||` (evidence: cargo-mutants, then hand break)
+
+- cargo-mutants, `--timeout 1800`, baseline 61 s test: **TIMEOUT again** (1 tested). Class: detected by hang, timeout 1800 s, baseline 61 s. Too slow a catch for CI.
+- Fast test: `send_gives_up_within_seconds_when_the_flag_never_becomes_writing_ready` (10 s deadline on a thread). Hand break, `&&` -> `||` at that line, file restored in `finally`, tracked tree clean after: unmutated source, exit 0; mutant, exit 101, that test FAILED by name ("send_to_guest must give up within 10 s"), 10.01 s. The other five timeouts (`:168` x2, `:219:62`, `:221` x2) are not rerun yet.
+
+### Run 17 timeout reruns, all six (evidence: cargo-mutants, `--jobs 1 --timeout 1800`, one ticket each, `memory_channel.rs` at cd7ec4e)
+
+6 listed, 0 caught, 0 missed, 0 unviable, **6 timeouts**. Baseline test time 61-72 s, so the 1800 s limit is at least 25x baseline. Class for each: detected by hang, timeout 1800 s.
+
+| mutant | baseline test | result |
+|---|---|---|
+| `:166:69` `&&` -> `||` | 61 s | TIMEOUT 1800 s |
+| `:168:21` `+=` -> `-=` | 72 s | TIMEOUT 1800 s |
+| `:168:21` `+=` -> `*=` | 62 s | TIMEOUT 1800 s |
+| `:219:62` `&&` -> `||` | 64 s | TIMEOUT 1800 s |
+| `:221:21` `+=` -> `-=` | 67 s | TIMEOUT 1800 s |
+| `:221:21` `+=` -> `*=` | 69 s | TIMEOUT 1800 s |
+
+**Status of the six former timeouts: caught by test.** The "timeout" status is retired. With the deadline tests below, each of the six is caught by a named test in about 10 s (evidence: hand break, not a cargo-mutants rerun; the cargo-mutants runs above remain as the record that they hung).
+
+Fast tests for the other five (evidence: hand break, one mutant at a time, file restored in `finally`, `src` clean after): `send_gives_up_within_seconds_...` and the new `receive_gives_up_within_seconds_when_the_flag_never_becomes_ready` (10 s deadline on a thread). Unmutated: both pass, exit 0. Each mutant exits 101 with the named test FAILED in about 10 s:
+
+| mutant | test that failed |
+|---|---|
+| `:168:21` `+=` -> `-=` | `send_gives_up_within_seconds_when_the_flag_never_becomes_writing_ready` |
+| `:168:21` `+=` -> `*=` | same |
+| `:219:62` `&&` -> `||` | `receive_gives_up_within_seconds_when_the_flag_never_becomes_ready` |
+| `:221:21` `+=` -> `-=` | same |
+| `:221:21` `+=` -> `*=` | same |
+
+The other test passed in every row, so each mutant is caught by the test for its own loop.
+
+## Run 18 (evidence: cargo-mutants): `src/utils/manifest.rs` at 66c9b2a (`-f`, `--jobs 1 --no-shuffle`)
+
+40 listed (`cargo mutants --list`, N>0 control), 40 tested: 36 caught, 2 missed, 2 unviable, 0 timeouts. Baseline 57 s test, auto limit 288 s. The run waited 15,934 s (4.4 h) for a mutation-run slot before starting; the run itself took 46 min.
+- `:531:17` delete match arm `"readonly"` in `to_capabilities`, `:537:17` delete match arm `"pseudo"`: reasoned, not proven equivalent. The `_` fallback arm returns the same value (`ReadOnly` / `PseudoOnly`), so the arm only documents the spelling.
+
 ## Not yet run
 
 Every other file under `src/`.

@@ -1,11 +1,12 @@
 //! Memory-based communication channel between host and guest
 
-use std::collections::{HashMap, VecDeque};
+use std::collections::HashMap;
 use std::sync::{Arc, Mutex};
 
 use crate::communication::memory::SharedMemoryRegion;
 use crate::communication::{
-    ByteHandlerFunction, CommunicationChannel, RpcChannel, StringHandlerFunction,
+    ByteHandlerFunction, CommunicationChannel, HOST_FUNCTION_FAILED, MALFORMED_REQUEST, RpcChannel,
+    StringHandlerFunction, UNKNOWN_FUNCTION,
 };
 use crate::error::{Error, Result};
 use crate::utils::logging;
@@ -21,7 +22,7 @@ pub struct MemoryChannelConfig {
     /// Control region size
     pub control_size: usize,
 
-    /// Message queue capacity
+    /// Unused: the channel holds one message at a time
     pub queue_capacity: usize,
 }
 
@@ -31,7 +32,7 @@ impl Default for MemoryChannelConfig {
             name: "default".to_string(),
             data_size: 64 * 1024, // 64KB data region
             control_size: 1024,   // 1KB control region
-            queue_capacity: 32,   // 32 messages in queue
+            queue_capacity: 32,
         }
     }
 }
@@ -67,14 +68,11 @@ pub struct MemoryChannel {
     /// Control region for synchronization
     control_region: Arc<SharedMemoryRegion>,
 
-    /// Message queue for bookkeeping
-    message_queue: Mutex<VecDeque<(usize, usize)>>, // (offset, length)
+    /// Held while a message is written
+    write_lock: Mutex<()>,
 
     /// Is channel closed
     closed: Mutex<bool>,
-
-    /// Queue capacity
-    capacity: usize,
 }
 
 impl MemoryChannel {
@@ -88,9 +86,8 @@ impl MemoryChannel {
             name: config.name.clone(),
             data_region,
             control_region,
-            message_queue: Mutex::new(VecDeque::with_capacity(config.queue_capacity)),
+            write_lock: Mutex::new(()),
             closed: Mutex::new(false),
-            capacity: config.queue_capacity,
         }
     }
 
@@ -151,15 +148,16 @@ impl CommunicationChannel for MemoryChannel {
             });
         }
 
-        // Check message queue capacity
-        let mut queue = self.message_queue.lock().unwrap();
-        if queue.len() >= self.capacity {
+        // The region would silently cut a longer message short
+        if message.len() > self.data_region.size() {
             return Err(Error::Communication {
                 channel: "memory_channel".to_string(),
-                reason: "Channel is full".to_string(),
+                reason: "Message is larger than the data region".to_string(),
                 instance_id: None,
             });
         }
+
+        let _writing = self.write_lock.lock().unwrap();
 
         // Wait for control region to be ready for writing
         let mut retries = 0;
@@ -182,18 +180,8 @@ impl CommunicationChannel for MemoryChannel {
         // Write message length
         self.write_message_length(message.len())?;
 
-        // Find next free offset in data region
-        let offset = if let Some((last_offset, last_len)) = queue.back() {
-            last_offset + last_len
-        } else {
-            0
-        };
-
-        // Write message to data region
-        self.data_region.write(offset, message)?;
-
-        // Add message to queue
-        queue.push_back((offset, message.len()));
+        // Every message starts at offset 0, where the reader looks for it
+        self.data_region.write(0, message)?;
 
         // Set control flag to ready
         self.set_control_flag(ControlFlag::Ready)?;
@@ -234,6 +222,15 @@ impl CommunicationChannel for MemoryChannel {
 
         // Read message length
         let length = self.read_message_length()?;
+        if length > self.data_region.size() {
+            // The length comes from the guest: do not allocate it, and free the channel
+            self.set_control_flag(ControlFlag::WritingReady)?;
+            return Err(Error::Communication {
+                channel: "memory_channel".to_string(),
+                reason: "Message length is larger than the data region".to_string(),
+                instance_id: None,
+            });
+        }
 
         // Read message from data region
         let mut message = vec![0u8; length];
@@ -275,13 +272,14 @@ impl CommunicationChannel for MemoryChannel {
 
 /// Memory RPC channel
 ///
-/// Registered functions are stored; the channel does not dispatch guest calls to them.
+/// A guest request reaches a registered function only when the host calls
+/// [`MemoryRpcChannel::serve_guest_request`].
 pub struct MemoryRpcChannel {
     /// Communication channel for RPC
     channel: Arc<MemoryChannel>,
 
     /// RPC function registry
-    functions: Mutex<HashMap<String, ByteHandlerFunction>>,
+    functions: Mutex<HashMap<String, Arc<ByteHandlerFunction>>>,
 }
 
 impl MemoryRpcChannel {
@@ -291,6 +289,67 @@ impl MemoryRpcChannel {
             channel,
             functions: Mutex::new(HashMap::new()),
         }
+    }
+
+    /// Receive one request from the guest, run the host function it names, and send the reply.
+    ///
+    /// The request is `[name length: u8][name][params]`. The reply is `[0][result]`, or
+    /// `[1][reason]` where the reason is a fixed text: a host error's own message is returned
+    /// to the caller of this method and never sent to the guest.
+    ///
+    /// The params are untrusted guest input.
+    pub fn serve_guest_request(&self) -> Result<()> {
+        let request = self.channel.receive_from_guest()?;
+
+        match self.dispatch(&request) {
+            Ok(result) => {
+                let mut reply = vec![0];
+                reply.extend_from_slice(&result);
+                self.channel.send_to_guest(&reply).inspect_err(|_| {
+                    // Most likely too large; the guest is still waiting for an answer
+                    let _ = self.reply_failure(HOST_FUNCTION_FAILED);
+                })
+            }
+            Err((reason, error)) => {
+                self.reply_failure(reason)?;
+                Err(*error)
+            }
+        }
+    }
+
+    fn reply_failure(&self, reason: &str) -> Result<()> {
+        let mut reply = vec![1];
+        reply.extend_from_slice(reason.as_bytes());
+        self.channel.send_to_guest(&reply)
+    }
+
+    /// The function's result, or the text for the guest with the error for the host
+    fn dispatch(&self, request: &[u8]) -> std::result::Result<Vec<u8>, (&'static str, Box<Error>)> {
+        let parsed = request.split_first().and_then(|(&len, rest)| {
+            let (name, params) = rest.split_at_checked(len as usize)?;
+            Some((std::str::from_utf8(name).ok()?, params))
+        });
+        let Some((name, params)) = parsed else {
+            let error = rpc_error(MALFORMED_REQUEST.to_string());
+            return Err((MALFORMED_REQUEST, Box::new(error)));
+        };
+
+        // The lock is released before the call, so a slow or panicking function cannot hold it
+        let function = self.functions.lock().unwrap().get(name).cloned();
+        let Some(function) = function else {
+            let error = rpc_error(format!("{UNKNOWN_FUNCTION}: {name}"));
+            return Err((UNKNOWN_FUNCTION, Box::new(error)));
+        };
+
+        function(params).map_err(|e| (HOST_FUNCTION_FAILED, Box::new(e)))
+    }
+}
+
+fn rpc_error(reason: String) -> Error {
+    Error::Communication {
+        channel: "memory_rpc".to_string(),
+        reason,
+        instance_id: None,
     }
 }
 
@@ -313,7 +372,7 @@ impl RpcChannel for MemoryRpcChannel {
         });
 
         // Register the function
-        self.functions.lock().unwrap().insert(name, func);
+        self.functions.lock().unwrap().insert(name, Arc::new(func));
 
         Ok(())
     }
@@ -351,7 +410,10 @@ impl RpcChannel for MemoryRpcChannel {
         let name = name.to_string();
 
         // Register the function directly
-        self.functions.lock().unwrap().insert(name, function);
+        self.functions
+            .lock()
+            .unwrap()
+            .insert(name, Arc::new(function));
 
         Ok(())
     }

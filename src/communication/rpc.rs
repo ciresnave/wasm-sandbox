@@ -5,20 +5,21 @@ use std::collections::HashMap;
 use std::sync::{Arc, Mutex};
 
 use crate::communication::{
-    ByteHandlerFunction, CommunicationChannel, RpcChannel, StringHandlerFunction,
+    ByteHandlerFunction, CommunicationChannel, HOST_FUNCTION_FAILED, MALFORMED_REQUEST, RpcChannel,
+    StringHandlerFunction, UNKNOWN_FUNCTION,
 };
 use crate::error::{Error, Result};
 
 /// JSON-RPC implementation
 ///
-/// Registered functions are stored; the channel does not dispatch guest calls to them.
+/// A guest request reaches a registered function only when the host calls
+/// [`JsonRpcChannel::serve_guest_request`].
 pub struct JsonRpcChannel {
     /// Communication channel
-    #[allow(dead_code)]
     channel: Arc<dyn CommunicationChannel>,
 
     /// Host functions
-    host_functions: Mutex<HashMap<String, StringHandlerFunction>>,
+    host_functions: Mutex<HashMap<String, Arc<StringHandlerFunction>>>,
 
     /// Function call ID counter
     #[allow(dead_code)]
@@ -33,6 +34,62 @@ impl JsonRpcChannel {
             host_functions: Mutex::new(HashMap::new()),
             call_id: Mutex::new(0),
         }
+    }
+
+    /// Receive one request from the guest, run the host function it names, and send the reply.
+    ///
+    /// The request is `{"id": u64, "method": string, "params": string}` and the reply is
+    /// `{"id", "result", "error"}`. `error` is a fixed text: a host error's own message is
+    /// returned to the caller of this method and never sent to the guest.
+    ///
+    /// The params are untrusted guest input.
+    pub fn serve_guest_request(&self) -> Result<()> {
+        let bytes = self.channel.receive_from_guest()?;
+
+        let request: RpcRequest = match serde_json::from_slice(&bytes) {
+            Ok(request) => request,
+            Err(e) => {
+                self.reply(None, Err(MALFORMED_REQUEST))?;
+                return Err(Error::Json(e));
+            }
+        };
+
+        // The lock is released before the call, so a slow or panicking function cannot hold it
+        let function = self
+            .host_functions
+            .lock()
+            .unwrap()
+            .get(&request.method)
+            .cloned();
+        let Some(function) = function else {
+            self.reply(Some(request.id), Err(UNKNOWN_FUNCTION))?;
+            return Err(Error::Communication {
+                channel: "json_rpc".to_string(),
+                reason: format!("{UNKNOWN_FUNCTION}: {}", request.method),
+                instance_id: None,
+            });
+        };
+
+        match function(&request.params) {
+            Ok(result) => self.reply(Some(request.id), Ok(result)).inspect_err(|_| {
+                // Most likely too large; the guest is still waiting for an answer
+                let _ = self.reply(Some(request.id), Err(HOST_FUNCTION_FAILED));
+            }),
+            Err(e) => {
+                self.reply(Some(request.id), Err(HOST_FUNCTION_FAILED))?;
+                Err(e)
+            }
+        }
+    }
+
+    fn reply(&self, id: Option<u64>, outcome: std::result::Result<String, &str>) -> Result<()> {
+        let (result, error) = match outcome {
+            Ok(result) => (Some(result), None),
+            Err(reason) => (None, Some(reason.to_string())),
+        };
+        let response = RpcResponse { id, result, error };
+        self.channel
+            .send_to_guest(&serde_json::to_vec(&response).map_err(Error::Json)?)
     }
 
     /// Get the next call ID
@@ -72,8 +129,8 @@ struct RpcRequest {
 /// RPC response
 #[derive(Debug, Serialize, Deserialize)]
 struct RpcResponse {
-    /// Request ID
-    id: u64,
+    /// Request ID, `None` when the request could not be read
+    id: Option<u64>,
 
     /// Response result (JSON string)
     result: Option<String>,
@@ -89,7 +146,7 @@ impl RpcChannel for JsonRpcChannel {
         function: StringHandlerFunction,
     ) -> Result<()> {
         let mut functions = self.host_functions.lock().unwrap();
-        functions.insert(name.to_string(), function);
+        functions.insert(name.to_string(), Arc::new(function));
         Ok(())
     }
 
@@ -104,7 +161,7 @@ impl RpcChannel for JsonRpcChannel {
         // For now, return a mock response
         // In a real implementation, this would send the request through the communication channel
         let response = RpcResponse {
-            id: 1,
+            id: Some(1),
             result: Some("mock_result".to_string()),
             error: None,
         };

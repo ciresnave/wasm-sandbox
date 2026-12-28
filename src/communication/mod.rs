@@ -19,17 +19,21 @@ pub trait CommunicationChannel: Send + Sync {
     fn close(&self) -> Result<()>;
 }
 
+// What a guest is told when its request fails
+const MALFORMED_REQUEST: &str = "malformed request";
+const UNKNOWN_FUNCTION: &str = "unknown host function";
+const HOST_FUNCTION_FAILED: &str = "host function failed";
+
 // Type aliases for complex types to improve readability
 type StringHandlerFunction = Box<dyn Fn(&str) -> Result<String> + Send + Sync + 'static>;
 type ByteHandlerFunction = Box<dyn Fn(&[u8]) -> Result<Vec<u8>> + Send + Sync + 'static>;
 
 /// RPC mechanism between host and guest (dyn-compatible part)
 ///
-/// Registered functions are stored; the channel does not dispatch guest calls to them.
+/// A guest request reaches a registered function only when the host serves it, with
+/// `serve_guest_request` on [`MemoryRpcChannel`] or [`rpc::JsonRpcChannel`].
 pub trait RpcChannel: Send + Sync {
     /// Register a host function with JSON serialization
-    ///
-    /// Registered functions are stored; the channel does not dispatch guest calls to them.
     fn register_host_function_json(
         &mut self,
         name: &str,
@@ -40,8 +44,6 @@ pub trait RpcChannel: Send + Sync {
     fn call_guest_function_json(&self, function_name: &str, params_json: &str) -> Result<String>;
 
     /// Register a host function with MessagePack serialization
-    ///
-    /// Registered functions are stored; the channel does not dispatch guest calls to them.
     fn register_host_function_msgpack(
         &mut self,
         name: &str,
@@ -59,8 +61,6 @@ pub trait RpcChannel: Send + Sync {
 /// Extension trait for type-safe RPC operations (generic, not dyn-compatible)
 pub trait RpcChannelExt {
     /// Register a host function with typed parameters and result
-    ///
-    /// Registered functions are stored; the channel does not dispatch guest calls to them.
     fn register_host_function<F, Params, Return>(&mut self, name: &str, function: F) -> Result<()>
     where
         F: Fn(Params) -> Result<Return> + Send + Sync + 'static,

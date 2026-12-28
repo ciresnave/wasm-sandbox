@@ -1,5 +1,16 @@
 # Changelog
 
+## [Unreleased]
+
+### Added (host function dispatch)
+
+- `MemoryRpcChannel::serve_guest_request` and `JsonRpcChannel::serve_guest_request` run the registered host function a guest request names and send the reply. Until now registered functions were stored and never called. A host function's error text is not sent to the guest.
+
+### Fixed (memory channel)
+
+- Every message is written at the start of the data region, where it is read. Before, each send was placed after the previous one, and the channel reported "Channel is full" for good after `queue_capacity` sends. `MemoryChannelConfig::queue_capacity` is now unused.
+- A message larger than the data region is rejected instead of being cut short, and a received length larger than the region is rejected before anything is allocated.
+
 ## [0.9.3] - 2026-12-28 (allocated by pm-assist; tests and docs only)
 
 - In 0.9.1 the Python bindings page described classes and methods the crate does not have (`SandboxPool`, `call_with_timeout`, `call_batch`, `call_with_audit`, `get_resource_stats`, `allow_network_access`, `from_file`, `from_bytes` and `security_policy`); that was incorrect; the page now marks itself a design sketch.

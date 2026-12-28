@@ -127,33 +127,34 @@ fn send_makes_has_messages_true() {
 }
 
 #[test]
-fn second_message_is_placed_after_the_first_in_the_data_region() {
+fn second_message_replaces_the_first_at_the_start_of_the_data_region() {
     let r = rig();
     r.channel.send_to_guest(b"hello").unwrap();
     set_flag(&r, WRITING_READY);
     r.channel.send_to_guest(b"world!").unwrap();
-    let mut data = [0u8; 11];
-    r.data.read(0, &mut data).unwrap();
-    assert_eq!(&data, b"helloworld!");
+    assert_eq!(r.channel.receive_from_guest().unwrap(), b"world!");
 }
 
 #[test]
-fn send_to_a_full_queue_is_rejected_before_touching_the_regions() {
-    let r = rig_with(1024, 64, 1, Some(WRITING_READY));
-    r.channel.send_to_guest(b"a").unwrap();
-    set_flag(&r, WRITING_READY);
-    assert!(is_comm(r.channel.send_to_guest(b"b"), "Channel is full"));
+fn send_of_more_than_the_data_region_is_rejected_before_touching_the_regions() {
+    let r = rig_with(4, 64, 8, Some(WRITING_READY));
+    assert!(is_comm(
+        r.channel.send_to_guest(b"12345"),
+        "larger than the data region"
+    ));
     assert_eq!(flag(&r), WRITING_READY);
+    assert!(r.channel.send_to_guest(b"1234").is_ok());
 }
 
 #[test]
-fn send_with_a_capacity_of_two_accepts_two_messages() {
-    let r = rig_with(1024, 64, 2, Some(WRITING_READY));
-    r.channel.send_to_guest(b"a").unwrap();
-    set_flag(&r, WRITING_READY);
-    assert!(r.channel.send_to_guest(b"b").is_ok());
-    set_flag(&r, WRITING_READY);
-    assert!(is_comm(r.channel.send_to_guest(b"c"), "Channel is full"));
+fn receive_rejects_a_length_past_the_data_region_and_frees_the_channel() {
+    let r = rig_with(4, 64, 8, Some(READY));
+    r.control.write(1, &u32::MAX.to_le_bytes()).unwrap();
+    assert!(is_comm(
+        r.channel.receive_from_guest(),
+        "larger than the data region"
+    ));
+    assert_eq!(flag(&r), WRITING_READY);
 }
 
 #[test]

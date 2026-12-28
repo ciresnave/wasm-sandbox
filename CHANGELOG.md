@@ -1,6 +1,6 @@
 # Changelog
 
-## [Unreleased]
+## [0.9.3] - 2026-12-28 (allocated by pm-assist; tests and docs only)
 
 - In 0.9.1 the Python bindings page described classes and methods the crate does not have (`SandboxPool`, `call_with_timeout`, `call_batch`, `call_with_audit`, `get_resource_stats`, `allow_network_access`, `from_file`, `from_bytes` and `security_policy`); that was incorrect; the page now marks itself a design sketch.
 

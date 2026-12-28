@@ -2,6 +2,9 @@
 
 ## [Unreleased]
 
+- Dependencies: tokio 1.55.0, thiserror 2.0.24, uuid 1.30.0, wasmtime and wasmtime-wasi 52.0.1.
+- Removed `src/communication/memory_fixed.rs`, which was never compiled.
+- Tests for the Wasmtime backend and mutation-testing records; no library behaviour change.
 - In 0.9.1, the examples in the basic-usage guide that use `SecurityPolicy` did not compile: the type does not exist (`Capabilities` is the real one); this version labels each such example.
 - In 0.9.1, the examples in the cli-tools guide that use `SecurityPolicy` did not compile: the type does not exist (`Capabilities` is the real one); this version labels each such example.
 - In 0.9.1, the examples in the development-setup guide that use `SecurityPolicy` did not compile: the type does not exist (`Capabilities` is the real one); this version labels each such example.

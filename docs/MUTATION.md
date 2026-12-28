@@ -425,4 +425,4 @@ Still missed: `src/runtime/wasmtime.rs:71:9: replace <impl WasmModule for Wasmti
 
 ## Not yet run
 
-`src/runtime/wasmer*.rs` (needs the `wasmer-runtime` feature; not built on Windows), and `src/runtime/wasmtime.rs` after the call-API change.
+`src/runtime/wasmer*.rs` (needs the `wasmer-runtime` feature; not built on Windows).

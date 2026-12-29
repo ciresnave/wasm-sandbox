@@ -119,6 +119,8 @@ async fn main() -> Result<()> {
 
 ### Configuration from File
 
+> **Does not compile as written:** this example imports names that do not exist in the crate: `SecurityPolicy` -> `Capabilities`. Treat it as a sketch; see [Security Configuration](security-config.md) and the [API reference](https://docs.rs/wasm-sandbox) for the real API.
+
 ```rust
 use serde::{Serialize, Deserialize};
 use std::fs;
@@ -377,6 +379,8 @@ impl CustomDataProcessor {
 
 ### Memory Monitoring
 
+> **Does not compile as written:** this example imports names that do not exist in the crate: `MemoryMonitor`. Treat it as a sketch; see [Security Configuration](security-config.md) and the [API reference](https://docs.rs/wasm-sandbox) for the real API.
+
 ```rust
 use wasm_sandbox::monitoring::MemoryMonitor;
 
@@ -410,6 +414,8 @@ async fn monitor_memory_usage() -> Result<()> {
 ```
 
 ### CPU Usage Monitoring
+
+> **Does not compile as written:** this example imports names that do not exist in the crate: `CpuMonitor`. Treat it as a sketch; see [Security Configuration](security-config.md) and the [API reference](https://docs.rs/wasm-sandbox) for the real API.
 
 ```rust
 use wasm_sandbox::monitoring::CpuMonitor;

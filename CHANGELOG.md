@@ -1,5 +1,18 @@
 # Changelog
 
+## [0.9.4] - 2026-12-29 (allocated by pm-assist; dependencies, tests and docs, not breaking)
+
+- In 0.9.3, further guide and design-document examples imported names the crate does not have and were unlabeled or only partly labeled; each now carries a note naming them.
+- Dependencies: tokio 1.55.0, thiserror 2.0.24, uuid 1.30.0, wasmtime and wasmtime-wasi 52.0.1.
+- Removed `src/communication/memory_fixed.rs`, which was never compiled.
+- Tests for the Wasmtime backend and mutation-testing records; no library behaviour change.
+- In 0.9.1, the examples in the basic-usage guide that use `SecurityPolicy` did not compile: the type does not exist (`Capabilities` is the real one); this version labels each such example.
+- In 0.9.1, the examples in the cli-tools guide that use `SecurityPolicy` did not compile: the type does not exist (`Capabilities` is the real one); this version labels each such example.
+- In 0.9.1, the examples in the development-setup guide that use `SecurityPolicy` did not compile: the type does not exist (`Capabilities` is the real one); this version labels each such example.
+- In 0.9.1, the examples in the extending guide that use `SecurityPolicy` did not compile: the type does not exist (`Capabilities` is the real one); this version labels each such example.
+- In 0.9.1, the examples in the http-servers guide that use `SecurityPolicy` did not compile: the type does not exist (`Capabilities` is the real one); this version labels each such example.
+- In 0.9.1, the examples in the mcp-servers guide that use `SecurityPolicy` did not compile: the type does not exist (`Capabilities` is the real one); this version labels each such example.
+
 ## [0.9.3] - 2026-12-28 (allocated by pm-assist; tests and docs only)
 
 - In 0.9.1 the Python bindings page described classes and methods the crate does not have (`SandboxPool`, `call_with_timeout`, `call_batch`, `call_with_audit`, `get_resource_stats`, `allow_network_access`, `from_file`, `from_bytes` and `security_policy`); that was incorrect; the page now marks itself a design sketch.

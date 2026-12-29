@@ -295,6 +295,8 @@ impl ChannelFactory {
 
 ### Step 4: Use the custom channel
 
+> **Does not compile as written:** this example imports names that do not exist in the crate: `CustomChannel`. Treat it as a sketch; see [Security Configuration](security-config.md) and the [API reference](https://docs.rs/wasm-sandbox) for the real API.
+
 ```rust
 use wasm_sandbox::communication::CustomChannel;
 use wasm_sandbox::sandbox::Sandbox;
@@ -448,6 +450,8 @@ impl TemplateRenderer for CustomWrapperTemplate {
 ```
 
 Create a template file:
+
+> **Does not compile as written:** this example imports names that do not exist in the crate: `CustomWrapper`. Treat it as a sketch; see [Security Configuration](security-config.md) and the [API reference](https://docs.rs/wasm-sandbox) for the real API.
 
 ```rust
 // fixtures/custom_wrapper_template.rs.txt
@@ -710,6 +714,8 @@ impl TemplateFactory {
 ```
 
 ### Step 4: Use the custom template
+
+> **Does not compile as written:** this example imports names that do not exist in the crate: `TemplateFactory`. Treat it as a sketch; see [Security Configuration](security-config.md) and the [API reference](https://docs.rs/wasm-sandbox) for the real API.
 
 ```rust
 use wasm_sandbox::templates::TemplateFactory;

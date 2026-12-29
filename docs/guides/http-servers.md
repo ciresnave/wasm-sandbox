@@ -93,6 +93,8 @@ async fn main() {
 
 ### Route-Based Sandboxes
 
+> **Does not compile as written:** this example imports names that do not exist in the crate: `SecurityPolicy` -> `Capabilities`. Treat it as a sketch; see [Security Configuration](security-config.md) and the [API reference](https://docs.rs/wasm-sandbox) for the real API.
+
 ```rust
 use axum::{extract::Path, response::Json, routing::any, Router};
 use std::collections::HashMap;
@@ -186,6 +188,8 @@ async fn dynamic_route_handler(
 ## Advanced HTTP Features
 
 ### Middleware Integration
+
+> **Does not compile as written:** this example imports names that do not exist in the crate: `SecurityPolicy` -> `Capabilities`. Treat it as a sketch; see [Security Configuration](security-config.md) and the [API reference](https://docs.rs/wasm-sandbox) for the real API.
 
 ```rust
 use axum::{
@@ -286,6 +290,8 @@ fn create_app() -> Router {
 ```
 
 ### WebSocket Support
+
+> **Does not compile as written:** this example imports names that do not exist in the crate: `SecurityPolicy` -> `Capabilities`. Treat it as a sketch; see [Security Configuration](security-config.md) and the [API reference](https://docs.rs/wasm-sandbox) for the real API.
 
 ```rust
 use axum::{
@@ -606,6 +612,8 @@ async fn cached_handler(
 
 ### Input Validation
 
+> **Does not compile as written:** this example imports names that do not exist in the crate: `SecurityPolicy` -> `Capabilities`. Treat it as a sketch; see [Security Configuration](security-config.md) and the [API reference](https://docs.rs/wasm-sandbox) for the real API.
+
 ```rust
 use validator::{Validate, ValidationError};
 
@@ -684,6 +692,8 @@ async fn validated_handler(
 ```
 
 ### Request Sanitization
+
+> **Does not compile as written:** this example imports names that do not exist in the crate: `SecurityPolicy` -> `Capabilities`. Treat it as a sketch; see [Security Configuration](security-config.md) and the [API reference](https://docs.rs/wasm-sandbox) for the real API.
 
 ```rust
 async fn sanitization_middleware(

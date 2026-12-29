@@ -335,6 +335,94 @@ The other test passed in every row, so each mutant is caught by the test for its
 40 listed (`cargo mutants --list`, N>0 control), 40 tested: 36 caught, 2 missed, 2 unviable, 0 timeouts. Baseline 57 s test, auto limit 288 s. The run waited 15,934 s (4.4 h) for a mutation-run slot before starting; the run itself took 46 min.
 - `:531:17` delete match arm `"readonly"` in `to_capabilities`, `:537:17` delete match arm `"pseudo"`: reasoned, not proven equivalent. The `_` fallback arm returns the same value (`ReadOnly` / `PseudoOnly`), so the arm only documents the spelling.
 
+## Run 19: `src/runtime/wasmtime.rs`, after the call-API change (base 336fa54)
+
+Command: `WASM_SANDBOX_SKIP_RUST_COMPILE=1 CARGO_TARGET_DIR=target-mut python C:/Projects/tools/build-slot.py -- cargo mutants -f src/runtime/wasmtime.rs --jobs 1 --no-shuffle --output mutants-wt`, run on `lane/mutation-driver-1226` (c4bb8ea). List control: `--list` printed 82 mutants; the run tested 82 in 2 h.
+
+Result: 36 caught, 30 missed, 16 unviable, 0 timeouts (36 + 30 + 16 = 82).
+
+Missed, by name (from `mutants.out/missed.txt`, 30 lines):
+
+- `src/runtime/wasmtime.rs:71:9: replace <impl WasmModule for WasmtimeModule>::name -> Option<&str> with None`
+- `src/runtime/wasmtime.rs:71:9: replace <impl WasmModule for WasmtimeModule>::name -> Option<&str> with Some("")`
+- `src/runtime/wasmtime.rs:71:9: replace <impl WasmModule for WasmtimeModule>::name -> Option<&str> with Some("xyzzy")`
+- `src/runtime/wasmtime.rs:75:9: replace <impl WasmModule for WasmtimeModule>::size -> usize with 1`
+- `src/runtime/wasmtime.rs:79:9: replace <impl WasmModule for WasmtimeModule>::exports -> Vec<String> with vec![]`
+- `src/runtime/wasmtime.rs:79:9: replace <impl WasmModule for WasmtimeModule>::exports -> Vec<String> with vec![String::new()]`
+- `src/runtime/wasmtime.rs:79:9: replace <impl WasmModule for WasmtimeModule>::exports -> Vec<String> with vec!["xyzzy".into()]`
+- `src/runtime/wasmtime.rs:148:9: replace WasmtimeInstance::get_memory -> Option<Memory> with None`
+- `src/runtime/wasmtime.rs:172:9: replace <impl WasmFunctionCaller for WasmtimeFunctionCaller>::call_function_json -> Result<String> with Ok(String::new())`
+- `src/runtime/wasmtime.rs:172:9: replace <impl WasmFunctionCaller for WasmtimeFunctionCaller>::call_function_json -> Result<String> with Ok("xyzzy".into())`
+- `src/runtime/wasmtime.rs:184:9: replace <impl WasmFunctionCaller for WasmtimeFunctionCaller>::call_function_msgpack -> Result<Vec<u8>> with Ok(vec![])`
+- `src/runtime/wasmtime.rs:184:9: replace <impl WasmFunctionCaller for WasmtimeFunctionCaller>::call_function_msgpack -> Result<Vec<u8>> with Ok(vec![0])`
+- `src/runtime/wasmtime.rs:184:9: replace <impl WasmFunctionCaller for WasmtimeFunctionCaller>::call_function_msgpack -> Result<Vec<u8>> with Ok(vec![1])`
+- `src/runtime/wasmtime.rs:356:9: replace <impl WasmFunctionCallerAsync for WasmtimeFunctionCaller>::call_function_json_async -> Result<String> with Ok(String::new())`
+- `src/runtime/wasmtime.rs:356:9: replace <impl WasmFunctionCallerAsync for WasmtimeFunctionCaller>::call_function_json_async -> Result<String> with Ok("xyzzy".into())`
+- `src/runtime/wasmtime.rs:366:9: replace <impl WasmFunctionCallerAsync for WasmtimeFunctionCaller>::call_function_msgpack_async -> Result<Vec<u8>> with Ok(vec![])`
+- `src/runtime/wasmtime.rs:366:9: replace <impl WasmFunctionCallerAsync for WasmtimeFunctionCaller>::call_function_msgpack_async -> Result<Vec<u8>> with Ok(vec![1])`
+- `src/runtime/wasmtime.rs:376:9: replace <impl WasmInstance for WasmtimeInstance>::memory_usage -> usize with 0`
+- `src/runtime/wasmtime.rs:376:9: replace <impl WasmInstance for WasmtimeInstance>::memory_usage -> usize with 1`
+- `src/runtime/wasmtime.rs:387:9: replace <impl WasmInstance for WasmtimeInstance>::fuel_usage -> Option<u64> with Some(0)`
+- `src/runtime/wasmtime.rs:387:9: replace <impl WasmInstance for WasmtimeInstance>::fuel_usage -> Option<u64> with Some(1)`
+- `src/runtime/wasmtime.rs:411:9: replace <impl WasmInstance for WasmtimeInstance>::memory_size -> usize with 0`
+- `src/runtime/wasmtime.rs:411:9: replace <impl WasmInstance for WasmtimeInstance>::memory_size -> usize with 1`
+- `src/runtime/wasmtime.rs:548:65: replace == with != in preopen_plan`
+- `src/runtime/wasmtime.rs:549:22: replace == with != in preopen_plan`
+- `src/runtime/wasmtime.rs:694:38: delete ! in WasmtimeRuntime::create_instance_inner`
+- `src/runtime/wasmtime.rs:789:38: replace += with *= in WasmtimeRuntime::create_instance_inner`
+- `src/runtime/wasmtime.rs:799:9: replace <impl WasmRuntime for WasmtimeRuntime>::initialize -> Result<()> with Ok(())`
+- `src/runtime/wasmtime.rs:870:9: replace <impl WasmRuntime for WasmtimeRuntime>::get_module_ids -> Vec<ModuleId> with vec![]`
+- `src/runtime/wasmtime.rs:870:9: replace <impl WasmRuntime for WasmtimeRuntime>::get_module_ids -> Vec<ModuleId> with vec![Default::default()]`
+
+Rerun with the killers (`tests/wasmtime_runtime_test.rs`, 12 tests, and the `tests` module at the end of `src/runtime/wasmtime.rs`, 3 tests), same command with `--output mutants-kill`, at 3a5a3b5: **82 tested in 2 h: 65 caught, 1 missed, 16 unviable, 0 timeouts** (65 + 1 + 16 = 82). Of the 30 missed above, 29 are now caught (36 + 29 = 65).
+
+Still missed: `src/runtime/wasmtime.rs:71:9: replace <impl WasmModule for WasmtimeModule>::name -> Option<&str> with None`. Equivalent, reasoned, not proven: the `name` field is assigned only `None` (line 52) and copied by clones (line 85), and its only read is `name()` at line 71, so the mutant returns what the original returns. The other two `name()` mutants (`Some("")`, `Some("xyzzy")`) are caught by `a_loaded_module_reports_its_size_exports_and_no_name`.
+
+
+## Driver run: every other source file, one file at a time (base fb64cbf, before the call-API change)
+
+`cargo mutants --jobs 1 -f <file>` through the build slot, with `WASM_SANDBOX_SKIP_RUST_COMPILE=1`. Counts are as cargo-mutants printed them. The per-mutant lists are kept in the lane scratch output, not in this repo; a file with many "missed" has no test that exercises it, so read a count as "not covered", not as "bugs found". `src/runtime/wasmer*.rs` was not run: it needs the `wasmer-runtime` feature, which does not build on Windows.
+
+| File | Mutants | Time | Result |
+|---|---|---|---|
+| `src/bindings/python.rs` | 17 | 14m | 17 missed |
+| `src/communication/channels.rs` | 25 | 34m | 22 missed, 3 unviable |
+| `src/communication/io.rs` | 14 | 18m | 10 missed, 4 unviable |
+| `src/communication/memory_channel.rs` | 46 | 60m | 45 missed, 1 unviable |
+| `src/communication/memory.rs` | 25 | 34m | 23 missed, 2 unviable |
+| `src/communication/mod.rs` | 2 | 6m | 1 missed, 1 unviable |
+| `src/communication/rpc.rs` | 15 | 21m | 13 missed, 2 unviable |
+| `src/communication/streaming.rs` | 128 | 3h | 102 missed, 26 unviable |
+| `src/compiler/cargo.rs` | 25 | 36m | 25 missed |
+| `src/compiler/mod.rs` | 10 | 17m | 10 missed |
+| `src/compiler/wasi.rs` | 26 | 32m | 21 missed, 5 unviable |
+| `src/error.rs` | 6 | 5m | 6 unviable (no viable mutant: nothing was tested) |
+| `src/runtime/component.rs` | 79 | 58m | 34 missed, 7 caught, 38 unviable |
+| `src/runtime/mod.rs` | 4 | 7m | 1 missed, 1 caught, 2 unviable |
+| `src/runtime/network_policy.rs` | 26 | 24m | 3 missed, 20 caught, 3 unviable |
+| `src/runtime/wasm_common.rs` | 67 | 2h | 65 missed, 2 unviable |
+| `src/runtime/wasmtime.rs` | 67 | 63m | 29 missed, 23 caught, 15 unviable |
+| `src/security/audit.rs` | 43 | 42m | 29 missed, 14 unviable |
+| `src/security/capabilities.rs` | 105 | 2h | 103 missed, 2 unviable |
+| `src/security/resource_limits.rs` | 130 | 3h | 111 missed, 7 caught, 12 unviable |
+| `src/simple.rs` | 17 | 15m | 7 missed, 10 unviable |
+| `src/streaming.rs` | 23 | 18m | 9 missed, 14 unviable |
+| `src/templates/cli.rs` | 2 | 7m | 2 missed |
+| `src/templates/cli_tool.rs` | 2 | 7m | 2 missed |
+| `src/templates/generic.rs` | 2 | 7m | 2 missed |
+| `src/templates/http_server.rs` | 2 | 7m | 2 missed |
+| `src/templates/mcp_server.rs` | 11 | 19m | 11 missed |
+| `src/templates/mod.rs` | 11 | 18m | 10 missed, 1 unviable |
+| `src/utils/logging.rs` | 8 | 15m | 8 missed |
+| `src/utils/manifest.rs` | 40 | 53m | 38 missed, 2 unviable |
+| `src/utils/mod.rs` | 11 | 18m | 10 missed, 1 unviable |
+| `src/wrappers/cli_tool.rs` | 7 | 14m | 7 missed |
+| `src/wrappers/generic.rs` | 6 | 12m | 6 missed |
+| `src/wrappers/http_server_impl.rs` | 13 | 20m | 12 missed, 1 unviable |
+| `src/wrappers/http_server.rs` | 13 | 13m | 6 missed, 7 unviable |
+| `src/wrappers/mcp_server.rs` | 7 | 12m | 6 missed, 1 unviable |
+| `src/wrappers/mod.rs` | 1 | 5m | 1 missed |
+
 ## Not yet run
 
-Every other file under `src/`.
+`src/runtime/wasmer*.rs` (needs the `wasmer-runtime` feature; not built on Windows).

@@ -1224,6 +1224,8 @@ pub struct RuntimeRequirements {
 
 ### Basic Runtime Usage
 
+> **Does not compile as written:** this example imports names that do not exist in the crate: `RuntimeFactory`. Treat it as a sketch; see [Security Configuration](../guides/security-config.md) and the [API reference](https://docs.rs/wasm-sandbox) for the real API.
+
 ```rust
 use wasm_sandbox::runtime::{RuntimeFactory, RuntimeConfig};
 
@@ -1250,6 +1252,8 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
 ```
 
 ### Runtime Selection
+
+> **Does not compile as written:** this example imports names that do not exist in the crate: `RuntimeFactory`, `RuntimeRequirements`, `WasmFeatures`. Treat it as a sketch; see [Security Configuration](../guides/security-config.md) and the [API reference](https://docs.rs/wasm-sandbox) for the real API.
 
 ```rust
 use wasm_sandbox::runtime::{RuntimeFactory, RuntimeRequirements, WasmFeatures};

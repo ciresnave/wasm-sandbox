@@ -875,3 +875,53 @@ impl WasmRuntime for WasmtimeRuntime {
         Ok(())
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::security::FilesystemCapability;
+    use std::path::PathBuf;
+
+    fn fs(readable: &[&str], writable: &[&str]) -> FilesystemCapability {
+        FilesystemCapability {
+            readable_dirs: readable.iter().map(PathBuf::from).collect(),
+            writable_dirs: writable.iter().map(PathBuf::from).collect(),
+            ..FilesystemCapability::default()
+        }
+    }
+
+    fn entry(host: &str, perms: FsPerms) -> Preopen {
+        Preopen {
+            host: PathBuf::from(host),
+            guest: host.to_string(),
+            perms,
+        }
+    }
+
+    #[test]
+    fn different_directories_are_mounted_separately_with_their_own_permissions() {
+        assert_eq!(
+            preopen_plan(&fs(&["a"], &["b"])),
+            vec![
+                entry("a", FsPerms::ReadOnly),
+                entry("b", FsPerms::ReadWrite)
+            ]
+        );
+    }
+
+    #[test]
+    fn a_directory_both_readable_and_writable_is_mounted_once_read_write() {
+        assert_eq!(
+            preopen_plan(&fs(&["a"], &["a"])),
+            vec![entry("a", FsPerms::ReadWrite)]
+        );
+    }
+
+    #[test]
+    fn a_directory_listed_twice_as_readable_stays_read_only() {
+        assert_eq!(
+            preopen_plan(&fs(&["a", "a"], &[])),
+            vec![entry("a", FsPerms::ReadOnly)]
+        );
+    }
+}

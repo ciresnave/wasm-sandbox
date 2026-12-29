@@ -158,6 +158,8 @@ async fn execute_script(matches: &ArgMatches) -> Result<CliResponse, Box<dyn std
 
 ### Plugin System
 
+> **Does not compile as written:** this example imports names that do not exist in the crate: `SecurityPolicy` -> `Capabilities`. Treat it as a sketch; see [Security Configuration](security-config.md) and the [API reference](https://docs.rs/wasm-sandbox) for the real API.
+
 ```rust
 use std::collections::HashMap;
 use std::path::{Path, PathBuf};
@@ -343,6 +345,8 @@ async fn handle_plugin_command(
 
 ### Interactive Shell
 
+> **Does not compile as written:** this example imports names that do not exist in the crate: `SecurityPolicy` -> `Capabilities`. Treat it as a sketch; see [Security Configuration](security-config.md) and the [API reference](https://docs.rs/wasm-sandbox) for the real API.
+
 ```rust
 use rustyline::{Editor, Result as RustyResult};
 use rustyline::error::ReadlineError;
@@ -504,6 +508,8 @@ struct InteractiveResponse {
 
 ### Batch Processing
 
+> **Does not compile as written:** this example imports names that do not exist in the crate: `SecurityPolicy` -> `Capabilities`. Treat it as a sketch; see [Security Configuration](security-config.md) and the [API reference](https://docs.rs/wasm-sandbox) for the real API.
+
 ```rust
 use futures::stream::{self, StreamExt};
 use indicatif::{ProgressBar, ProgressStyle};
@@ -642,6 +648,8 @@ impl BatchProcessor {
 ## Configuration Management
 
 ### Configuration Files
+
+> **Does not compile as written:** this example imports names that do not exist in the crate: `SecurityPolicy` -> `Capabilities`. Treat it as a sketch; see [Security Configuration](security-config.md) and the [API reference](https://docs.rs/wasm-sandbox) for the real API.
 
 ```rust
 use config::{Config, ConfigError, File, Environment};
